@@ -1,0 +1,2 @@
+# Laufzeit nur Python 3.10+ Standardbibliothek (Tkinter muss mitinstalliert sein).
+# Windows-EXE-Build: PyInstaller (wird von build.bat installiert)

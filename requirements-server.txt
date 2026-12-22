@@ -1,0 +1,1 @@
+# Keine externen Abhängigkeiten: server.py verwendet nur Python-Standardbibliothek.

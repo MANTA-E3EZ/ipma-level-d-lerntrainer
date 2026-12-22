@@ -1,2 +1,35 @@
-# ipma-level-d-lerntrainer
-IPMA Level D Lerntrainer
+# IPMA Level D – Desktop-Lerntrainer
+
+Eigenständige Python-/Tkinter-App, offline nutzbar. Die Fragenbank aus `index.html` ist eingebettet (945 Fragen, 28 Themen).
+
+## Funktionen
+
+- Dunkles Dashboard mit Lernen, Prüfung, Schwachstellen und Lerngruppe
+- Lernmodus ohne Zeitlimit; sofortige MC-Auswertung und Musterlösungen/Selbsteinschätzung bei offenen Aufgaben
+- Prüfungssimulation: zufällige 60 Fragen, 90 Minuten, Bestehensgrenze 55 %
+- Persistente Schwachstellenhistorie und Sitzungsverlauf (JSON unter `~/.ipma_trainer/progress.json`)
+- Lokale Thema-/Fragetypfilter
+- Fünfstelliger Gruppencode im gut lesbaren Alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (ohne `0/O/1/I/L`), im Bildschirm markier- und kopierbar
+- Optionaler TCP-Live-Raum für Teilnehmendenliste und aggregierten Fortschritt
+
+## Online-Gruppenmodus und Einschränkungen
+
+Der Desktop-Trainer ist vollständig offline nutzbar; Prüfung, Schwachstellen und Lernfortschritt benötigen weder GitHub noch Render. Ein Online-Raum benötigt einen eigenen, erreichbaren Relay-Server, den du selbst betreibst oder bei einem Hosting-Anbieter bereitstellst. Ohne Online-Server ist der LAN-Raum im selben lokalen Netzwerk verfügbar. Die App kontaktiert keinen voreingestellten Platzhalter-Server; trage die Relay-URL erst ein, wenn du tatsächlich einen Server eingerichtet hast.
+
+Ein fünfstelliger Code teilt ausschließlich den Seed. Alle Clients erhalten damit dieselbe ungefilterte Standardkonfiguration (Lernmodus, vollständige Fragenbank, deterministische Reihenfolge); Filter, Schwachstellen und Antworten werden nicht geteilt. Die Live-Anzeige übermittelt Name, Beitrittszeit, Anzahl beantwortet/richtig und Zeitverlauf an den Relay-Server.
+
+Die App nutzt einen per HTTP/JSON erreichbaren Relay (kein Zusatzpaket in der Desktop-EXE), der mit `server.py` gestartet wird. Standard-URL ist als `DEFAULT_RELAY_URL` in `main.py` änderbar; die App-Einstellung wird lokal unter `~/.ipma_trainer/relay_url.txt` abgelegt. Für Aufbau/Hosting siehe `SERVER_ANLEITUNG.md`. Render-Free kann einschlafen; erster Zugriff kann etwa 30–60 Sekunden brauchen. Räume liegen im Arbeitsspeicher und gehen bei Neustart/Deploy verloren; nach sechs Stunden Inaktivität werden sie gelöscht.
+
+Der Code ist **kein Passwort**. Das Relay setzt Basisschranken (Teilnehmer-/Namens-/Request-Limits und einfaches Rate-Limit), aber bietet keinen umfassenden Missbrauchsschutz. Keine sensiblen Namen nutzen. Free-Tier-Angebote und Preise können sich ändern und sind nicht garantiert. Der LAN-Modus funktioniert ohne GitHub/Render im selben Netzwerk: Host startet den Raum und teilt Host-IP, Port und Lerncode; beitretende Geräte geben diese Angaben im Gruppenmenü ein. Gegebenenfalls muss die Firewall den Port freigeben.
+
+## Start
+
+Python 3.10+ inklusive Tkinter; `python main.py`. Keine Python-Pakete zur Laufzeit erforderlich.
+
+## Windows-EXE
+
+`build.bat` installiert PyInstaller und erstellt `dist\IPMA_Level_D_Lerntrainer.exe` (onefile/windowed, HTML-Fragenbank beigelegt). Windows-Build benötigt Windows und gegebenenfalls Internetzugang für PyInstaller.
+
+## Quelle und Bewertung
+
+Die beigefügte HTML-Fassung nutzt browserlokale Konten und Fortschrittsdaten; Desktop-Daten werden lokal gespeichert. MC wird nur bei exakt passender Antwortmenge gewertet. Offene Fragen werden selbst eingeschätzt (auch in der Prüfung durch Einblenden der Musterlösung). Die Wertung ist eine Lernhilfe, keine offizielle IPMA-Bewertung.
