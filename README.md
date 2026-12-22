@@ -2,12 +2,18 @@
 
 Eigenständige Python-/Tkinter-App, offline nutzbar. Die Fragenbank aus `index.html` enthält unverändert 945 Fragen in 28 Themen. Jeder Lern- und Prüfungsdurchlauf umfasst maximal 60 Fragen; Thema-/Fragetypfilter und Schwachstellenrunden können kürzere Runden ergeben.
 
+## PM-Prüfungsfragen-Katalog
+
+Die zusätzliche Datei `pm_katalog.py` enthält den eigenständigen Katalog, nicht die HTML-Fragenbank. Die App-Auswahl bietet eine Prüfung mit allen 81 Fragen oder mit 60 zufälligen Fragen und das Üben einer Kategorie. Antworten werden nicht gewertet und es werden keine Musterlösungen erfunden; Notiz und Selbsteinschätzung bleiben lokal in `pm_progress.json`. Keine PM-Frage wird einer bestehenden Lern- oder Prüfungsrunde beigemischt.
+
 ## Funktionen
 
-- Dunkles Dashboard mit vier Kacheln: Lernen, Prüfung, Schwachstellen und Lerngruppe
+- Dunkles Dashboard mit vier Hauptkacheln (Lernen, Prüfung, Schwachstellen und Lerngruppe) sowie einer breiten fünften PM-Katalog-Kachel
 - Lernmodus ohne Zeitlimit; sofortige MC-Auswertung und Musterlösungen/Selbsteinschätzung bei offenen Aufgaben; gewichtete, deterministische Auswahl in 60er-Runden
 - Bei jeder Multiple-Choice-Frage wird auffällig angezeigt, wie viele Antworten auszuwählen sind; offene Fragen haben kein Badge
 - Prüfungssimulation: 60 Fragen, 90 Minuten, Bestehensgrenze 55 %
+- Separater PM-Prüfungsfragen-Katalog: 81 offene Fragen in 12 Kategorien; Prüfung mit allen 81 oder 60 zufällig, alternativ Kategorie-Übung
+- Im PM-Katalog gibt es keine Musterlösungen: pro Frage Selbsteinschätzung (wusste ich / teilweise / nicht gewusst) und Freitextnotiz; eigener Speicher `~/.ipma_trainer/pm_progress.json` getrennt vom Fortschritt der Hauptbank
 - Schwachstellen-Übungen sind auf maximal 60 Fragen begrenzt
 - Nach einem Durchlauf kann eine neue 60-Fragen-Runde gestartet werden
 - Persistente Schwachstellenhistorie und Sitzungsverlauf (JSON unter `~/.ipma_trainer/progress.json`)
@@ -31,7 +37,7 @@ Python 3.10+ inklusive Tkinter; `python main.py`. Keine Python-Pakete zur Laufze
 
 ## Windows-EXE
 
-`build.bat` installiert PyInstaller und erstellt `dist\IPMA_Level_D_Lerntrainer.exe` (onefile/windowed, HTML-Fragenbank beigelegt). Windows-Build benötigt Windows und gegebenenfalls Internetzugang für PyInstaller.
+`build.bat` installiert PyInstaller, bindet `pm_katalog.py` als versteckten Import sowie `index.html` ein und erstellt `dist\IPMA_Level_D_Lerntrainer.exe` (onefile/windowed, HTML-Fragenbank beigelegt). Windows-Build benötigt Windows und gegebenenfalls Internetzugang für PyInstaller.
 
 ## Quelle und Bewertung
 

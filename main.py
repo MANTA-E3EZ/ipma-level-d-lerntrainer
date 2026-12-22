@@ -2,6 +2,7 @@
 import hashlib, json, random, re, secrets, socket, socketserver, sys, threading, time, webbrowser, urllib.request, urllib.error
 from datetime import datetime
 from pathlib import Path
+import pm_katalog
 try:
     import tkinter as tk
     from tkinter import ttk, messagebox, simpledialog
@@ -178,6 +179,26 @@ def save_result(question_id, correct, mode, total, correct_total, path=None):
     record_answer(question_id, correct, path); record_session(mode, total, correct_total, path)
 
 
+def pm_progress_path():
+    """Eigene Datei für den Fragenkatalog; Hauptbank-Fortschritt bleibt unangetastet."""
+    return DATA_DIR / "pm_progress.json"
+
+
+def load_pm_progress():
+    path=pm_progress_path()
+    try:
+        obj=json.loads(path.read_text(encoding="utf-8"))
+        return obj if isinstance(obj,dict) and isinstance(obj.get("responses",{}),dict) else {"responses":{},"sessions":[]}
+    except (OSError,json.JSONDecodeError):
+        return {"responses":{},"sessions":[]}
+
+
+def save_pm_progress(responses, sessions=None):
+    path=pm_progress_path(); path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"responses":responses,"sessions":sessions or []},ensure_ascii=False,indent=2),encoding="utf-8")
+    tmp.replace(path)
+
 
 class RelayClient:
     """Tk-freier HTTP-Client. Methoden eignen sich für Hintergrundthreads und Tests."""
@@ -293,19 +314,20 @@ class Trainer:
         ttk.Label(self.content,text="Dein Lernbereich",style="Title.TLabel").grid(row=0,column=0,sticky="w",pady=(4,0))
         ttk.Label(self.content,text=f"Offline-Lerntrainer  ·  Fragenbank {n} Fragen  ·  {topics} Themen  ·  pro Durchlauf bis zu 60 Fragen",style="Muted.TLabel").grid(row=1,column=0,sticky="w",pady=(0,8))
         grid=tk.Frame(self.content,bg=BG); grid.grid(row=2,column=0,sticky="nsew")
-        grid.columnconfigure((0,1),weight=1,uniform="cards"); grid.rowconfigure((0,1),weight=1,uniform="rows")
+        grid.columnconfigure((0,1),weight=1,uniform="cards"); grid.rowconfigure((0,1,2),weight=1,uniform="rows")
         self.card(grid,0,0,"📖","IN DEINEM TEMPO","Lernen","Ohne Zeitlimit – jede Frage direkt prüfen und die Lösung sehen. Schwache Fragen kommen häufiger dran.","Lernmodus starten",self.start_learn)
         self.card(grid,0,1,"⏱","ZEITGESTEUERT","Prüfung simulieren","60 Fragen in 90 Min wie in der echten Prüfung, bestanden ab 55 %.","Prüfung starten",self.start_exam)
         self.card(grid,1,0,"◎","GEZIELT WIEDERHOLEN","Schwachstellen", "Fragen, die du bei den letzten Versuchen oft falsch hattest – gezielt wiederholen.","Ansehen",self.weak_menu,badge=len(weak),secondary=("Üben",self.start_weak))
         self.group_card(grid,1,1)
+        self.card(grid,2,0,"✎","SEPARATER FRAGENKATALOG","PM-Prüfungsfragen (81)","Offene Fragen ohne Musterlösungen · Prüfung mit allen 81 oder 60 zufälligen Fragen · Üben nach Kategorie.","Katalog öffnen",self.start_pm_catalog,colspan=2)
         filt=tk.Frame(self.content,bg=BG); filt.grid(row=3,column=0,sticky="ew",pady=(7,0))
         tk.Label(filt,text="Thema",bg=BG,fg=MUTED).pack(side="left")
         self.topic=tk.StringVar(value="Alle Themen"); ttk.Combobox(filt,textvariable=self.topic,state="readonly",values=["Alle Themen"]+sorted({q['topic'] for q in self.bank}),width=24).pack(side="left",padx=7)
         tk.Label(filt,text="Fragetyp",bg=BG,fg=MUTED).pack(side="left",padx=(8,0)); self.qtype=tk.StringVar(value="Alle Fragetypen")
         ttk.Combobox(filt,textvariable=self.qtype,state="readonly",values=["Alle Fragetypen","Multiple Choice","Offene Fragen"],width=18).pack(side="left",padx=7)
 
-    def card(self,parent,row,col,icon,eyebrow,title,desc,button,command,badge=None,secondary=None):
-        f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=17,pady=10); f.grid(row=row,column=col,sticky="nsew",padx=6,pady=5)
+    def card(self,parent,row,col,icon,eyebrow,title,desc,button,command,badge=None,secondary=None,colspan=1):
+        f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=17,pady=10); f.grid(row=row,column=col,columnspan=colspan,sticky="nsew",padx=6,pady=5)
         tk.Label(f,text=icon,bg=PANEL,fg=BLUE,font=("Segoe UI Emoji",20)).pack(anchor="w")
         tk.Label(f,text=eyebrow,bg=PANEL,fg=BLUE,font=("Segoe UI",8,"bold")).pack(anchor="w",pady=(2,0))
         title_row=tk.Frame(f,bg=PANEL); title_row.pack(anchor="w",fill="x")
@@ -364,6 +386,84 @@ class Trainer:
             box=tk.Listbox(self.content,bg=PANEL,fg=FG,selectbackground=BLUE,height=16,relief="flat",font=("Segoe UI",10)); box.pack(fill="both",expand=True,pady=10)
             for i in ids: box.insert("end",f"{self.bank[next((j for j,q in enumerate(self.bank) if q['id']==i),0)]['topic']}  ·  {next((q['question'] for q in self.bank if q['id']==i),'')}")
         bar=ttk.Frame(self.content); bar.pack(fill="x",pady=8); ttk.Button(bar,text="Üben",style="Primary.TButton",command=lambda:self.start_weak(ids)).pack(side="left"); ttk.Button(bar,text="Zurück",command=self.show_home).pack(side="left",padx=8)
+
+    def start_pm_catalog(self):
+        """Auswahlseite für den separaten, offenen PM-Fragenkatalog."""
+        self.clear()
+        ttk.Label(self.content,text="PM-Prüfungsfragen · 81 offene Fragen",style="Title.TLabel").pack(anchor="w",pady=(8,4))
+        ttk.Label(self.content,text="Dieser Katalog ist von der 945-Fragen-Bank getrennt. Es gibt keine Musterlösungen; bewerte dich selbst und notiere deine Antwort.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=(0,14))
+        box=ttk.Frame(self.content); box.pack(anchor="w",fill="x",pady=5)
+        ttk.Label(box,text="Prüfungsmodus:").pack(side="left",padx=(0,8))
+        ttk.Button(box,text="Alle 81 Fragen",style="Primary.TButton",command=lambda:self.start_pm_run("exam",81)).pack(side="left",padx=4)
+        ttk.Button(box,text="60 zufällige Fragen",command=lambda:self.start_pm_run("exam",60)).pack(side="left",padx=4)
+        category= tk.StringVar(value=next(iter(pm_katalog.CATEGORIES)))
+        ttk.Label(self.content,text="Üben nach Kategorie:").pack(anchor="w",pady=(18,4))
+        ttk.Combobox(self.content,textvariable=category,state="readonly",values=list(pm_katalog.CATEGORIES),width=48).pack(anchor="w",pady=4)
+        ttk.Button(self.content,text="Kategorie üben",style="Primary.TButton",command=lambda:self.start_pm_run("practice",category.get())).pack(anchor="w",pady=6)
+        ttk.Button(self.content,text="Zur Startseite",command=self.show_home).pack(anchor="w",pady=(16,4))
+
+    def start_pm_run(self, mode, selection):
+        """Startet ausschließlich Fragen aus pm_katalog und niemals aus der Hauptbank."""
+        questions=pm_katalog.QUESTIONS
+        if mode=="exam":
+            ids=list(range(len(questions)))
+            random.shuffle(ids)
+            ids=ids[:int(selection)]
+        else:
+            ids=[i for i,q in enumerate(questions) if q["category"]==selection]
+            if not ids:
+                messagebox.showinfo("PM-Katalog","Diese Kategorie enthält keine Fragen.")
+                return
+        self.pm_ids=ids; self.pm_pos=0; self.pm_mode=mode
+        saved=load_pm_progress(); self.pm_responses=saved.get("responses",{}); self.pm_sessions=saved.get("sessions",[])
+        self.pm_run_screen()
+
+    def pm_run_screen(self):
+        self.clear(); q=pm_katalog.QUESTIONS[self.pm_ids[self.pm_pos]]
+        ttk.Label(self.content,text="PM-Prüfung" if self.pm_mode=="exam" else "PM-Kategorie üben",style="Title.TLabel").pack(anchor="w",pady=(6,4))
+        ttk.Label(self.content,text=f"Frage {self.pm_pos+1} von {len(self.pm_ids)}  ·  {q['category']}",style="Muted.TLabel").pack(anchor="w",pady=4)
+        panel=tk.Frame(self.content,bg=PANEL,padx=20,pady=18); panel.pack(fill="both",expand=True,pady=8)
+        tk.Label(panel,text=q["question"],bg=PANEL,fg=FG,font=("Segoe UI",16,"bold"),wraplength=950,justify="left").pack(anchor="w",pady=(0,14))
+        ttk.Label(panel,text="Deine Notiz / Antwort (keine Musterlösung hinterlegt):").pack(anchor="w")
+        self.pm_note=tk.Text(panel,height=8,wrap="word",bg=PANEL2,fg=FG,insertbackground=FG,relief="flat",font=("Segoe UI",11),padx=10,pady=8)
+        self.pm_note.pack(fill="x",pady=6)
+        old=self.pm_responses.get(q["id"],{})
+        self.pm_note.insert("1.0",old.get("note",""))
+        ttk.Label(panel,text="Selbsteinschätzung:").pack(anchor="w",pady=(6,2))
+        self.pm_assessment=tk.StringVar(value=old.get("assessment",""))
+        row=ttk.Frame(panel); row.pack(anchor="w")
+        for value,label in (("knew","Wusste ich"),("partial","Teilweise"),("unknown","Nicht gewusst")):
+            ttk.Radiobutton(row,text=label,value=value,variable=self.pm_assessment).pack(side="left",padx=(0,12))
+        nav=ttk.Frame(self.content); nav.pack(fill="x",pady=8)
+        ttk.Button(nav,text="Zurück",command=self.pm_previous).pack(side="left")
+        ttk.Button(nav,text="Zur Startseite",command=self.pm_return_home).pack(side="left",padx=8)
+        ttk.Button(nav,text="Weiter →",style="Primary.TButton",command=self.pm_next).pack(side="right")
+
+    def pm_save_current(self):
+        q=pm_katalog.QUESTIONS[self.pm_ids[self.pm_pos]]
+        self.pm_responses[q["id"]]={"assessment":self.pm_assessment.get(),"note":self.pm_note.get("1.0","end-1c")}
+        save_pm_progress(self.pm_responses,self.pm_sessions)
+
+    def pm_previous(self):
+        self.pm_save_current()
+        if self.pm_pos>0: self.pm_pos-=1; self.pm_run_screen()
+
+    def pm_next(self):
+        self.pm_save_current()
+        if self.pm_pos<len(self.pm_ids)-1:
+            self.pm_pos+=1; self.pm_run_screen()
+        else:
+            self.pm_sessions.append({"date":datetime.now().isoformat(timespec="minutes"),"mode":self.pm_mode,"total":len(self.pm_ids),"question_ids":[pm_katalog.QUESTIONS[i]["id"] for i in self.pm_ids]})
+            self.pm_sessions=self.pm_sessions[-500:]; save_pm_progress(self.pm_responses,self.pm_sessions)
+            self.clear()
+            ttk.Label(self.content,text="PM-Runde abgeschlossen",style="Title.TLabel").pack(anchor="w",pady=12)
+            ttk.Label(self.content,text=f"Bearbeitet: {len(self.pm_ids)} Fragen · Notizen, Selbsteinschätzungen und Rundenverlauf separat gespeichert.",style="Muted.TLabel").pack(anchor="w",pady=6)
+            ttk.Button(self.content,text="Zur PM-Auswahl",style="Primary.TButton",command=self.start_pm_catalog).pack(anchor="w",pady=6)
+            ttk.Button(self.content,text="Zur Startseite",command=self.pm_return_home).pack(anchor="w",pady=4)
+
+    def pm_return_home(self):
+        if hasattr(self,"pm_note") and self.pm_note.winfo_exists(): self.pm_save_current()
+        self.show_home()
 
     def load_relay_url(self):
         try: return (DATA_DIR / "relay_url.txt").read_text(encoding="utf-8").strip() or DEFAULT_RELAY_URL

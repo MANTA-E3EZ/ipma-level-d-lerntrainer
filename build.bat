@@ -8,6 +8,6 @@ if not errorlevel 1 (set "PY=py") else (
   set "PY=python"
 )
 %PY% -m pip install --upgrade pyinstaller || exit /b 1
-%PY% -m PyInstaller --noconfirm --clean --onefile --windowed --name IPMA_Level_D_Lerntrainer --add-data "index.html;." main.py
+%PY% -m PyInstaller --noconfirm --clean --onefile --windowed --name IPMA_Level_D_Lerntrainer --add-data "index.html;." --hidden-import pm_katalog main.py
 if errorlevel 1 exit /b 1
 echo Fertig: dist\IPMA_Level_D_Lerntrainer.exe

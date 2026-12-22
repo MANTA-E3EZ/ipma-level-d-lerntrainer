@@ -168,4 +168,47 @@ class TrainerLogicTests(unittest.TestCase):
         finally:
             main.tk,main.ttk=oldtk,oldttk
 
-if __name__=='__main__':unittest.main()
+
+class PMCatalogTests(unittest.TestCase):
+    def test_pm_question_count_categories_and_duplicates(self):
+        import pm_katalog
+        self.assertEqual(len(pm_katalog.QUESTIONS),81)
+        self.assertEqual(len(pm_katalog.CATEGORIES),12)
+        self.assertEqual([len(v) for v in pm_katalog.CATEGORIES.values()],[7,9,5,12,12,8,8,4,6,4,5,1])
+        texts=[q['question'] for q in pm_katalog.QUESTIONS]
+        self.assertEqual(len(set(texts)),81)
+        self.assertEqual(len({q['id'] for q in pm_katalog.QUESTIONS}),81)
+        self.assertEqual({q['category'] for q in pm_katalog.QUESTIONS},set(pm_katalog.CATEGORIES))
+        self.assertTrue(all('answer' not in q and 'correct_answers' not in q for q in pm_katalog.QUESTIONS))
+
+    def test_pm_catalog_separate_and_progress_file(self):
+        import pm_katalog
+        self.assertEqual(len(main.load_questions()),945)
+        self.assertTrue(set(q['question'] for q in pm_katalog.QUESTIONS).isdisjoint(q['question'] for q in main.load_questions()))
+        with tempfile.TemporaryDirectory() as d:
+            original=main.DATA_DIR; main.DATA_DIR=Path(d)
+            try:
+                responses={'pm-01-01':{'assessment':'partial','note':'Merke ich mir'}}
+                main.save_pm_progress(responses)
+                self.assertEqual(main.load_pm_progress(),{'responses':responses,'sessions':[]})
+                self.assertTrue((Path(d)/'pm_progress.json').exists())
+                self.assertFalse((Path(d)/'progress.json').exists())
+            finally: main.DATA_DIR=original
+
+    def test_pm_start_only_uses_pm_catalog(self):
+        import pm_katalog
+        class Harness:
+            def clear(self): pass
+            def pm_run_screen(self): pass
+        h=main.Trainer.__new__(main.Trainer)
+        h.clear=lambda:None; h.pm_run_screen=lambda:None
+        main.Trainer.start_pm_run(h,'practice','Risikomanagement')
+        self.assertEqual(len(h.pm_ids),12)
+        self.assertTrue(all(pm_katalog.QUESTIONS[i]['category']=='Risikomanagement' for i in h.pm_ids))
+        main.Trainer.start_pm_run(h,'exam',81)
+        self.assertEqual(set(h.pm_ids),set(range(81)))
+        main.Trainer.start_pm_run(h,'exam',60)
+        self.assertEqual(len(h.pm_ids),60)
+        self.assertTrue(set(h.pm_ids)<=set(range(81)))
+
+if __name__=="__main__": unittest.main()

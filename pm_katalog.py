@@ -1,0 +1,115 @@
+"""Separater Katalog offener Projektmanagement-Prüfungsfragen (ohne Musterlösungen)."""
+
+CATEGORIES = {
+    "Projektgrundlagen und -methoden": [
+        "Beschreiben Sie sequenzielle Projektphasen.",
+        "Nennen Sie drei agile Vorgehensweisen.",
+        "Welche Merkmale hat ein agiles Projektportfolio?",
+        "Welche Projektorganisationsformen kennen Sie?",
+        "Warum gilt die Entwicklung eines neuen Flugzeugs als komplex?",
+        "Was unterscheidet agil und sequenziell im Risikoumgang?",
+        "Welche Kriterien definieren Projektkomplexität?",
+    ],
+    "Projektplanung und -strukturierung": [
+        "Was ist ein PSP?",
+        "Nennen Sie drei Strukturelemente des PSP.",
+        "Darf nur eine PSP-Gliederungsart genutzt werden? Begründen.",
+        "Definieren Sie Arbeitspaket-Abnahmekriterien.",
+        "Erklären Sie Timeboxing.",
+        "Was ist Fast-Tracking?",
+        "Was ist Crashing?",
+        "Nennen Sie die vier AOB mit je einem Beispiel.",
+        "Was ist ein Meilenstein im PM?",
+    ],
+    "Ressourcen- und Kapazitätsmanagement": [
+        "Was ist eine engpassorientierte Ressource?",
+        "Erklären Sie engpassorientiertes Ressourcenmanagement.",
+        "Bei welcher Ressourcenart ist Qualifikation erforderlich? Beispiel.",
+        "Wie berechnen Sie Kapazität bei 40% von 40 h/Woche?",
+        "Wie wirkt die Matrix-Projektorganisation auf Kapazitäten?",
+    ],
+    "Risikomanagement": [
+        "Wie wird ein Risikowert berechnet?",
+        "Nennen und erklären Sie Maßnahmenkategorien.",
+        "Erläutern Sie zwei Risikostrategien.",
+        "Wie wenden Sie „verringern\" an? Beispiel.",
+        "Wann akzeptieren Sie ein Risiko? Kriterien.",
+        "Nennen Sie zwei Begriffe für Risiko-Auswirkung.",
+        "Wie bewerten Sie Risiken qualitativ ohne Wahrscheinlichkeiten?",
+        "Geben Sie ein Beispiel für qualitative Bewertung.",
+        "Wie bewerten Sie quantitativ mit EW×TW?",
+        "Aktualisieren Sie eine Risikotabelle nach AP-Abschluss.",
+        "Auto startet jedes 10. Mal nicht: p(nicht starten) bei zwei Versuchen?",
+        "Wie dokumentieren Sie Risiken im Projektverlauf?",
+    ],
+    "Stakeholder- und Kommunikationsmanagement": [
+        "Wie heißt die Stakeholder-Analyse nach Macht/Einfluss?",
+        "Was beschreibt die Strategie des Stakeholdermanagements?",
+        "Benennen Sie drei relevante Stakeholder für eine Überlandstromleitung.",
+        "Nennen Sie die vier Seiten einer Nachricht.",
+        "Definieren Sie verbale und nonverbale Kommunikation mit je einem Beispiel.",
+        "Welche Bedeutung hat ein Kommunikationsplan?",
+        "Nennen Sie die W‑Fragen der Kommunikationsmatrix.",
+        "Nennen Sie drei Kommunikationsgrundsätze für Web-Meetings.",
+        "Nennen Sie zwei Techniken für offene Kommunikation.",
+        "Erklären Sie das Kongruenzprinzip und Folgen von Verstößen.",
+        "Wie unterstützt Kommunikation die Team-Kompetenzentwicklung?",
+        "Welche Informationen gehören in einen Kommunikationsstatus?",
+    ],
+    "Schätz- und Bewertungsmethoden": [
+        "Beschreiben Sie die Delphi-Methode.",
+        "Was ist Expertenschätzung?",
+        "Wofür nutzen Sie Planning Poker?",
+        "Erklären Sie die Kopfstandtechnik an einem Beispiel.",
+        "Nennen Sie drei Schätzmethoden.",
+        "Erklären Sie SMART.",
+        "Erklären Sie SWOT.",
+        "Welche Analyse bewertet Alternativen bei Entscheidungen?",
+    ],
+    "Projektsteuerung und -controlling": [
+        "Beschreiben Sie drei Fortschrittsgradmessmethoden.",
+        "Welche Analyse bewertet den Fertigstellungswert?",
+        "Nennen Sie eine grafische Methode für Terminabweichungen.",
+        "Nennen Sie ein Beispiel für einen zeitorientierten Bericht.",
+        "Welche Inhalte hat ein Statusbericht (inhaltlich/organisatorisch/kaufmännisch) für „Elektroinstallation Bad\"?",
+        "Wozu dient eine Kostensummenlinie bei der Hausfinanzierung?",
+        "Welchen Nutzen hat eine Kostenübersicht im Hausbau?",
+        "Wie unterstützt Finance/Controlling den Projektleiter?",
+    ],
+    "Agile Methoden": [
+        "Was ist ein Kanban Board?",
+        "Welchen Nutzen bietet ein Kanban Board?",
+        "Was entspricht der Scrum‑Retrospektive im klassischen PM?",
+        "Wie priorisiert Kanban bei Engpässen?",
+    ],
+    "Projektdokumentation": [
+        "Nennen Sie drei fachliche Kapitel eines Projekthandbuchs.",
+        "Was ist ein Projektlogbuch und wozu dient es?",
+        "Wozu dient eine Dokumentenbedarfsmatrix? Beispiel.",
+        "Welche Aufgaben hat ein DMS?",
+        "Warum ist Dokumentversionierung wichtig?",
+        "Nennen Sie drei Informationsquellen im Projekt „Integration neue Produktionsmaschine\".",
+    ],
+    "Projektorganisation und -rollen": [
+        "Wo steht der Projektleiter in der RACI-Matrix?",
+        "Was ist beim Projektdesign zu berücksichtigen?",
+        "Wie gehen Sie mit fehlenden Teamkompetenzen um?",
+        "Nennen Sie fünf Aspekte einer Projektstart-Veranstaltung.",
+    ],
+    "Projektevaluierung und -abschluss": [
+        "Wie kann man ein Projekt evaluieren?",
+        "Nennen Sie zwei Evaluationsfragestellungen.",
+        "In welchem Szenario werden qualitative Nutzen, Wirtschaftsziele und Empfehlung dokumentiert?",
+        "Was sind Abnahmekriterien und wie werden sie geprüft?",
+        "Wie wird ein zeitorientierter Abschlussbericht aufgebaut?",
+    ],
+    "Änderungsmanagement": [
+        "Nennen Sie drei Auslöser für Änderungen in Projekten.",
+    ],
+}
+
+QUESTIONS = [
+    {"id": f"pm-{category_index:02d}-{question_index:02d}", "category": category, "question": question}
+    for category_index, (category, texts) in enumerate(CATEGORIES.items(), 1)
+    for question_index, question in enumerate(texts, 1)
+]
