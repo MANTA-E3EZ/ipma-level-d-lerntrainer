@@ -46,6 +46,33 @@ class TrainerLogicTests(unittest.TestCase):
 
     def test_question_load(self):
         bank=main.load_questions(); self.assertEqual(len(bank),945); self.assertEqual(len({q['topic'] for q in bank}),28)
+    def test_answer_count_labels_and_mc_bank_integrity(self):
+        self.assertEqual(main.answer_count_label({"type":"multiple_choice","correct_answers":["A"]}),"Wähle 1 Antwort")
+        self.assertEqual(main.answer_count_label({"type":"multiple_choice","correct_answers":["A","B"]}),"Wähle 2 Antworten")
+        self.assertEqual(main.answer_count_label({"type":"open","correct_answers":["A"]}),"")
+        from collections import Counter
+        mc=[q for q in main.load_questions() if q["type"]=="multiple_choice"]
+        self.assertEqual(len(mc),473)
+        counts=Counter(len(q.get("correct_answers",[])) for q in mc)
+        self.assertTrue(all(n>=1 for n in counts),f"MC-Fragen ohne korrekte Antwort: {[q['id'] for q in mc if not q.get('correct_answers')]}")
+        for q in mc:
+            n=len(q["correct_answers"])
+            self.assertEqual(main.answer_count_label(q),f"Wähle {n} {'Antwort' if n==1 else 'Antworten'}",q['id'])
+        self.assertEqual(sum(counts.values()),473)
+        self.mc_answer_distribution=dict(sorted(counts.items()))
+
+    def test_badge_uses_red_background_and_white_bold_text(self):
+        class FakeLabel:
+            def __init__(self,parent,**kwargs): self.parent=parent; self.options=kwargs
+        old_tk=main.tk
+        try:
+            main.tk=type("FakeTk",(),{"Label":FakeLabel})
+            badge=main.make_answer_count_badge(object())
+            self.assertEqual(badge.options["bg"],"#c62828")
+            self.assertEqual(badge.options["fg"],"#ffffff")
+            self.assertIn("bold",badge.options["font"])
+        finally:
+            main.tk=old_tk
     def test_seed_reproducible(self):
         bank=main.load_questions(); self.assertEqual(main.seeded_questions(bank,12345),main.seeded_questions(bank,12345)); self.assertNotEqual(main.seeded_questions(bank,12345),main.seeded_questions(bank,8))
     def test_code_length_and_alphabet(self):
@@ -78,5 +105,67 @@ class TrainerLogicTests(unittest.TestCase):
             b=main.room_request(host,port,'A2B3C','progress','Bob',5,3); self.assertEqual(len(b['members']),2)
             c=main.room_request(host,port,'A2B3C','get'); self.assertEqual({x['name'] for x in c['members']},{'Alice','Bob'})
         finally:srv.shutdown();srv.server_close()
+
+
+    def test_learn_round_is_60_and_same_code_repeats_sequence(self):
+        bank=main.load_questions()
+        a=main.seeded_questions(bank,"A2B3C",60)
+        b=main.seeded_questions(bank,"A2B3C",60)
+        self.assertEqual(len(a),60); self.assertEqual(a,b)
+        self.assertEqual(len(set(a)),60)
+
+    def test_weighted_filtered_round_is_deterministic_and_capped(self):
+        bank=main.load_questions(); candidates=list(range(12))
+        first=main.weighted_learning_questions(bank,"A2B3C",(),candidates,60)
+        self.assertEqual(len(first),12)
+        self.assertEqual(first,main.weighted_learning_questions(bank,"A2B3C",(),candidates,60))
+
+    def test_exam_round_is_60(self):
+        self.assertEqual(len(main.seeded_questions(main.load_questions(),"D4E5F",main.EXAM_COUNT)),60)
+
+    def test_home_constructs_four_cards_headless(self):
+        # Exercise the real show_home/card/group_card methods without an X server.
+        class Widget:
+            instances=[]
+            def __init__(self,parent=None,**kw):
+                self.kw=kw; self.children=[]; self.text=kw.get("text",""); self.parent=parent; self.gridkw={}
+                Widget.instances.append(self)
+                if hasattr(parent,"children"): parent.children.append(self)
+            def pack(self,*a,**k): return self
+            def grid(self,*a,**k): self.gridkw=k; return self
+            def pack_propagate(self,*a,**k): pass
+            def columnconfigure(self,*a,**k): pass
+            def rowconfigure(self,*a,**k): pass
+            def bind(self,*a,**k): pass
+            def insert(self,*a,**k): pass
+            def config(self,*a,**k): pass
+            def destroy(self): pass
+            def winfo_children(self): return self.children
+            def get(self): return self.text
+        class Var:
+            def __init__(self,value=""): self.value=value
+            def get(self): return self.value
+        class FakeTk:
+            Frame=Label=Button=Entry=Widget
+            StringVar=Var
+        class FakeTtk:
+            Frame=Label=Widget
+            class Combobox(Widget): pass
+        oldtk,oldttk=main.tk,main.ttk
+        try:
+            Widget.instances=[]
+            main.tk=FakeTk; main.ttk=FakeTtk
+            trainer=main.Trainer.__new__(main.Trainer)
+            trainer.content=Widget(); trainer.data={"weak":{}}; trainer.bank=main.load_questions()
+            trainer.clear=main.Trainer.clear.__get__(trainer)
+            trainer.card=main.Trainer.card.__get__(trainer); trainer.group_card=main.Trainer.group_card.__get__(trainer)
+            trainer.start_learn=lambda:None; trainer.start_exam=lambda:None; trainer.weak_menu=lambda:None
+            trainer.start_weak=lambda:None; trainer.group_menu=lambda:None; trainer.join_code=lambda:None
+            main.Trainer.show_home(trainer)
+            # Four UI cards are installed by calls to card/group_card on a single 2x2 grid.
+            grid=next(c for c in Widget.instances if c.gridkw.get("row")==2 and c.kw.get("bg")==main.BG)
+            self.assertEqual(sum(1 for c in grid.children if c.gridkw.get("row") in (0,1)),4)
+        finally:
+            main.tk,main.ttk=oldtk,oldttk
 
 if __name__=='__main__':unittest.main()

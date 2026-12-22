@@ -10,7 +10,7 @@ except ImportError:
     ttk = messagebox = simpledialog = None
 
 APP_TITLE = "IPMA Level D – Lerntrainer"
-BG, PANEL, PANEL2, FG, MUTED, BLUE, GREEN, RED, LINE = "#f4f7fb", "#ffffff", "#e9efff", "#18243b", "#708096", "#3168e0", "#16805a", "#a33333", "#e5eaf1"
+BG, PANEL, PANEL2, FG, MUTED, BLUE, GREEN, RED, LINE = "#1b1e20", "#111213", "#252932", "#f2f3f5", "#a3a8b0", "#83aaff", "#61d6a7", "#ff7777", "#44484d"
 PASS_PERCENT, EXAM_COUNT, EXAM_SECONDS = 55, 60, 90 * 60
 DATA_DIR = Path.home() / ".ipma_trainer"
 DEFAULT_RELAY_URL = ""  # Online-Funktionen erst nach eigener Relay-URL-Konfiguration
@@ -29,6 +29,21 @@ def load_questions(path=None):
     for q in bank:
         if not all(k in q for k in ("id", "topic", "question", "type")): raise ValueError("Ungültiger Fragensatz")
     return bank
+
+
+def answer_count_label(question):
+    """Liefert für MC-Fragen die gut lesbare Zahl der auszuwählenden Antworten."""
+    if question.get("type") != "multiple_choice":
+        return ""
+    count = len(question.get("correct_answers", []))
+    noun = "Antwort" if count == 1 else "Antworten"
+    return f"Wähle {count} {noun}"
+
+
+def make_answer_count_badge(parent):
+    """Erzeugt das auffällige MC-Antwortanzahl-Badge (auch isoliert testbar)."""
+    return tk.Label(parent, text="", bg="#c62828", fg="#ffffff",
+                    font=("Segoe UI", 11, "bold"), padx=10, pady=6)
 
 
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # ohne 0/O/1/I/L
@@ -88,6 +103,20 @@ def seeded_questions(bank, seed, count=60):
         j = int(next_random() * (i + 1))
         out[i], out[j] = out[j], out[i]
     return out[:min(count, len(out))]
+
+
+def weighted_learning_questions(bank, seed, weak_question_ids=(), candidates=None, count=60):
+    """Deterministic, weak-question-weighted sample; honors an optional filter."""
+    code=code_from_seed(seed)
+    eligible=list(range(len(bank))) if candidates is None else list(candidates)
+    # Random is explicitly seeded from the normalized code; sampling is without replacement.
+    rng=random.Random(int.from_bytes(hashlib.sha256(code.encode("ascii")).digest()[:8],"big"))
+    weak=set(weak_question_ids); chosen=[]; target=min(count,len(eligible))
+    while eligible and len(chosen)<target:
+        weights=[4 if bank[i]["id"] in weak else 1 for i in eligible]
+        index=rng.choices(range(len(eligible)),weights=weights,k=1)[0]
+        chosen.append(eligible.pop(index))
+    return chosen
 
 
 def exam_score(correct, total):
@@ -222,7 +251,7 @@ def room_request(host, port, key, action, name="", answered=0, correct=0, timeou
 class Trainer:
     def __init__(self, root):
         self.root=root; self.bank=load_questions(); self.data=read_store(); self.room=None; self.room_thread=None; self.room_info=None; self.client=None; self.client_name=""; self.relay_polling=False; self.relay_busy=False; self.relay_url=self.load_relay_url()
-        self.root.title(APP_TITLE); self.root.geometry("1120x820"); self.root.minsize(850,650); self.root.configure(bg=BG)
+        self.root.title(APP_TITLE); self.root.geometry("1120x700"); self.root.minsize(850,650); self.root.configure(bg=BG)
         self.style(); self.build_shell(); self.show_home()
         self.root.protocol("WM_DELETE_WINDOW",self.close)
 
@@ -235,45 +264,76 @@ class Trainer:
         st.configure("TButton",font=("Segoe UI",10,"bold"),padding=(12,9),background=PANEL2,foreground=FG)
         st.map("TButton",background=[("active",BLUE)],foreground=[("active","white")])
         st.configure("Primary.TButton",background=BLUE,foreground="white"); st.map("Primary.TButton",background=[("active","#528cff")])
-        st.configure("TCombobox",fieldbackground=PANEL2,background=PANEL2,foreground=FG); st.configure("Treeview",background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=27); st.configure("Treeview.Heading",background=PANEL2,foreground=FG)
+        st.configure("TCombobox",fieldbackground=PANEL2,background=PANEL2,foreground=FG,arrowcolor=FG); st.map("TCombobox",fieldbackground=[("readonly",PANEL2)],foreground=[("readonly",FG)])
+        st.configure("TEntry",fieldbackground=PANEL2,foreground=FG,insertcolor=FG)
+        st.configure("TCheckbutton",background=PANEL,foreground=FG); st.map("TCheckbutton",background=[("active",PANEL)],foreground=[("active",FG)])
+        st.configure("TRadiobutton",background=PANEL,foreground=FG); st.map("TRadiobutton",background=[("active",PANEL)],foreground=[("active",FG)])
+        st.configure("Horizontal.TProgressbar",background=BLUE,troughcolor=PANEL2,bordercolor=LINE,lightcolor=BLUE,darkcolor=BLUE)
+        st.configure("Treeview",background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=27); st.configure("Treeview.Heading",background=PANEL2,foreground=FG)
 
     def build_shell(self):
-        head=tk.Frame(self.root,bg="#ffffff",height=68); head.pack(fill="x"); head.pack_propagate(False)
-        tk.Label(head,text="IPMA  /  LEVEL D",bg="#ffffff",fg=BLUE,font=("Segoe UI",10,"bold")).pack(side="left",padx=24)
-        tk.Label(head,text="Lern- & Prüfungsumgebung",bg="#ffffff",fg=FG,font=("Segoe UI",15,"bold")).pack(side="left")
-        nav=tk.Frame(head,bg="#ffffff"); nav.pack(side="right",padx=22)
-        tk.Button(nav,text="Start",command=self.show_home,bg="#e9efff",fg=FG,relief="flat",padx=18,pady=9).pack(side="left",padx=4)
-        tk.Button(nav,text="Fortschritt",command=self.show_progress,bg="#e9efff",fg=FG,relief="flat",padx=18,pady=9).pack(side="left",padx=4)
-        self.body=ttk.Frame(self.root,padding=(26,20)); self.body.pack(fill="both",expand=True)
-        self.footer=tk.Label(self.root,text="Copyright © KasselCreative",bg=BG,fg=MUTED,cursor="hand2",font=("Segoe UI",9,"underline")); self.footer.pack(pady=(0,10)); self.footer.bind("<Button-1>",lambda e:webbrowser.open("https://kasselcreative.myshopify.com/"))
+        head=tk.Frame(self.root,bg=BG,height=60); head.pack(fill="x"); head.pack_propagate(False)
+        tk.Label(head,text="IPMA  /  LEVEL D",bg=BG,fg=BLUE,font=("Segoe UI",10,"bold")).pack(side="left",padx=24)
+        tk.Label(head,text="Lern- & Prüfungsumgebung",bg=BG,fg=FG,font=("Segoe UI",15,"bold")).pack(side="left")
+        nav=tk.Frame(head,bg=BG); nav.pack(side="right",padx=22)
+        tk.Button(nav,text="Start",command=self.show_home,bg=PANEL2,fg=FG,activebackground=LINE,activeforeground=FG,relief="flat",padx=14,pady=7).pack(side="left",padx=4)
+        tk.Button(nav,text="Fortschritt",command=self.show_progress,bg=PANEL2,fg=FG,activebackground=LINE,activeforeground=FG,relief="flat",padx=14,pady=7).pack(side="left",padx=4)
+        self.body=tk.Frame(self.root,bg=BG); self.body.pack(fill="both",expand=True,padx=25,pady=(10,4))
+        self.footer=tk.Label(self.root,text="Copyright © KasselCreative",bg=BG,fg=MUTED,cursor="hand2",font=("Segoe UI",9,"underline")); self.footer.pack(pady=(0,7)); self.footer.bind("<Button-1>",lambda e:webbrowser.open("https://kasselcreative.myshopify.com/"))
         self.topline=tk.Label(self.body,text="",bg=BG,fg=GREEN,font=("Segoe UI",10,"bold")); self.topline.pack(fill="x")
-        self.content=ttk.Frame(self.body); self.content.pack(fill="both",expand=True)
+        self.relay_url_var=tk.StringVar(value=self.relay_url)
+        self.content=tk.Frame(self.body,bg=BG); self.content.pack(fill="both",expand=True)
 
     def clear(self):
         for w in self.content.winfo_children(): w.destroy()
 
     def show_home(self):
         self.clear(); n=len(self.bank); topics=len({q['topic'] for q in self.bank}); weak=weak_ids(self.data["weak"])
-        ttk.Label(self.content,text="Dein Lernbereich",style="Title.TLabel").pack(anchor="w",pady=(8,3))
-        ttk.Label(self.content,text=f"Offline-Lerntrainer  ·  {n} Fragen  ·  {topics} Themen  ·  Fortschritt lokal gespeichert",style="Muted.TLabel").pack(anchor="w",pady=(0,18))
-        grid=tk.Frame(self.content,bg=BG); grid.pack(fill="both",expand=True); grid.columnconfigure((0,1),weight=1,uniform="c"); grid.rowconfigure((0,1),weight=1,uniform="r")
-        self.card(grid,0,0,"📖","IN DEINEM TEMPO","Lernen","Ohne Zeitlimit – jede Frage direkt prüfen. Schwache Fragen kommen häufiger dran.","Lernmodus starten",self.start_learn)
-        self.card(grid,0,1,"⏱","ZEITGESTEUERT","Prüfung simulieren","60 Fragen in 90 Minuten. Bestanden ab 55 %.","Prüfung starten",self.start_exam)
-        self.card(grid,1,0,"🎯","GEZIELT WIEDERHOLEN",f"Schwachstellen  ·  {len(weak)}","Deine wiederholt falsch beantworteten Fragen.","Ansehen   /   Üben",self.weak_menu)
-        self.card(grid,1,1,"👥","LERNGRUPPE","Gemeinsam lernen","Seed-Code teilt die Reihenfolge offline. Optionaler Live-Raum zeigt Teilnehmer-Fortschritt über Netzwerk.","Code eingeben / Live-Raum",self.group_menu)
-        filt=tk.Frame(self.content,bg=BG); filt.pack(fill="x",pady=(12,0))
+        self.content.columnconfigure(0,weight=1); self.content.rowconfigure(2,weight=1); self.content.rowconfigure(3,weight=0)
+        ttk.Label(self.content,text="Dein Lernbereich",style="Title.TLabel").grid(row=0,column=0,sticky="w",pady=(4,0))
+        ttk.Label(self.content,text=f"Offline-Lerntrainer  ·  Fragenbank {n} Fragen  ·  {topics} Themen  ·  pro Durchlauf bis zu 60 Fragen",style="Muted.TLabel").grid(row=1,column=0,sticky="w",pady=(0,8))
+        grid=tk.Frame(self.content,bg=BG); grid.grid(row=2,column=0,sticky="nsew")
+        grid.columnconfigure((0,1),weight=1,uniform="cards"); grid.rowconfigure((0,1),weight=1,uniform="rows")
+        self.card(grid,0,0,"📖","IN DEINEM TEMPO","Lernen","Ohne Zeitlimit – jede Frage direkt prüfen und die Lösung sehen. Schwache Fragen kommen häufiger dran.","Lernmodus starten",self.start_learn)
+        self.card(grid,0,1,"⏱","ZEITGESTEUERT","Prüfung simulieren","60 Fragen in 90 Min wie in der echten Prüfung, bestanden ab 55 %.","Prüfung starten",self.start_exam)
+        self.card(grid,1,0,"◎","GEZIELT WIEDERHOLEN","Schwachstellen", "Fragen, die du bei den letzten Versuchen oft falsch hattest – gezielt wiederholen.","Ansehen",self.weak_menu,badge=len(weak),secondary=("Üben",self.start_weak))
+        self.group_card(grid,1,1)
+        filt=tk.Frame(self.content,bg=BG); filt.grid(row=3,column=0,sticky="ew",pady=(7,0))
         tk.Label(filt,text="Thema",bg=BG,fg=MUTED).pack(side="left")
-        self.topic=tk.StringVar(value="Alle Themen"); ttk.Combobox(filt,textvariable=self.topic,state="readonly",values=["Alle Themen"]+sorted({q['topic'] for q in self.bank}),width=28).pack(side="left",padx=8)
-        tk.Label(filt,text="Fragetyp",bg=BG,fg=MUTED).pack(side="left",padx=(12,0)); self.qtype=tk.StringVar(value="Alle Fragetypen")
-        ttk.Combobox(filt,textvariable=self.qtype,state="readonly",values=["Alle Fragetypen","Multiple Choice","Offene Fragen"],width=20).pack(side="left",padx=8)
+        self.topic=tk.StringVar(value="Alle Themen"); ttk.Combobox(filt,textvariable=self.topic,state="readonly",values=["Alle Themen"]+sorted({q['topic'] for q in self.bank}),width=24).pack(side="left",padx=7)
+        tk.Label(filt,text="Fragetyp",bg=BG,fg=MUTED).pack(side="left",padx=(8,0)); self.qtype=tk.StringVar(value="Alle Fragetypen")
+        ttk.Combobox(filt,textvariable=self.qtype,state="readonly",values=["Alle Fragetypen","Multiple Choice","Offene Fragen"],width=18).pack(side="left",padx=7)
 
-    def card(self,parent,row,col,icon,eyebrow,title,desc,button,command):
-        f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=19,pady=15); f.grid(row=row,column=col,sticky="nsew",padx=7,pady=7)
-        tk.Label(f,text=icon,bg=PANEL,fg=BLUE,font=("Segoe UI Emoji",22)).pack(anchor="w")
-        tk.Label(f,text=eyebrow,bg=PANEL,fg=BLUE,font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(7,1))
-        tk.Label(f,text=title,bg=PANEL,fg=FG,font=("Segoe UI",17,"bold")).pack(anchor="w")
-        tk.Label(f,text=desc,bg=PANEL,fg=MUTED,font=("Segoe UI",10),wraplength=440,justify="left").pack(anchor="w",fill="x",pady=(5,12))
-        tk.Button(f,text=button,command=command,bg=BLUE,fg="white",activebackground="#2356c7",activeforeground="white",relief="flat",font=("Segoe UI",10,"bold"),padx=12,pady=8).pack(anchor="w")
+    def card(self,parent,row,col,icon,eyebrow,title,desc,button,command,badge=None,secondary=None):
+        f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=17,pady=10); f.grid(row=row,column=col,sticky="nsew",padx=6,pady=5)
+        tk.Label(f,text=icon,bg=PANEL,fg=BLUE,font=("Segoe UI Emoji",20)).pack(anchor="w")
+        tk.Label(f,text=eyebrow,bg=PANEL,fg=BLUE,font=("Segoe UI",8,"bold")).pack(anchor="w",pady=(2,0))
+        title_row=tk.Frame(f,bg=PANEL); title_row.pack(anchor="w",fill="x")
+        tk.Label(title_row,text=title,bg=PANEL,fg=FG,font=("Segoe UI",15,"bold")).pack(side="left")
+        if badge is not None:
+            tk.Label(title_row,text=str(badge),bg="#343a40",fg=FG,font=("Segoe UI",9,"bold"),padx=7,pady=1).pack(side="left",padx=8)
+        tk.Label(f,text=desc,bg=PANEL,fg=MUTED,font=("Segoe UI",9),wraplength=455,justify="left").pack(anchor="w",fill="x",pady=(3,7))
+        actions=tk.Frame(f,bg=PANEL); actions.pack(anchor="w",fill="x")
+        tk.Button(actions,text=button,command=command,bg="#1f1f3d",fg="white",activebackground="#34345e",activeforeground="white",relief="flat",font=("Segoe UI",9,"bold"),padx=11,pady=6).pack(side="left")
+        if secondary: tk.Button(actions,text=secondary[0],command=secondary[1],bg=PANEL,fg=FG,activebackground=PANEL2,activeforeground=FG,relief="solid",bd=1,font=("Segoe UI",9,"bold"),padx=10,pady=5).pack(side="left",padx=6)
+
+    def group_card(self,parent,row,col):
+        f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=17,pady=10); f.grid(row=row,column=col,sticky="nsew",padx=6,pady=5)
+        tk.Label(f,text="♙",bg=PANEL,fg=BLUE,font=("Segoe UI Emoji",20)).pack(anchor="w")
+        tk.Label(f,text="LERNGRUPPE",bg=PANEL,fg=BLUE,font=("Segoe UI",8,"bold")).pack(anchor="w",pady=(2,0))
+        tk.Label(f,text="Gemeinsam lernen",bg=PANEL,fg=FG,font=("Segoe UI",15,"bold")).pack(anchor="w")
+        tk.Label(f,text="Im gemeinsamen Lernmodus sehen alle denselben Code und erhalten dieselben Fragen in derselben Reihenfolge. Schwachstellen-Übungen beruhen auf deinem persönlichen Lernverlauf.",bg=PANEL,fg=MUTED,font=("Segoe UI",9),wraplength=455,justify="left").pack(anchor="w",fill="x",pady=(3,7))
+        rowbox=tk.Frame(f,bg=PANEL); rowbox.pack(anchor="w",fill="x")
+        self.home_joinvar=tk.StringVar(value="")
+        entry=tk.Entry(rowbox,textvariable=self.home_joinvar,bg=PANEL2,fg=FG,insertbackground=FG,relief="flat",font=("Segoe UI",10),width=19)
+        entry.insert(0,"Code eingeben"); entry.config(fg=MUTED)
+        def focus_in(_):
+            if entry.get()=="Code eingeben": entry.delete(0,"end"); entry.config(fg=FG)
+        def focus_out(_):
+            if not entry.get(): entry.insert(0,"Code eingeben"); entry.config(fg=MUTED)
+        entry.bind("<FocusIn>",focus_in); entry.bind("<FocusOut>",focus_out); entry.pack(side="left",ipady=7,padx=(0,7))
+        tk.Button(rowbox,text="Beitreten",command=self.join_code,bg="#1f1f3d",fg="white",activebackground="#34345e",activeforeground="white",relief="flat",font=("Segoe UI",9,"bold"),padx=10,pady=6).pack(side="left")
+        tk.Button(f,text="Server-Einstellungen · LAN / Online",command=self.group_menu,bg=PANEL,fg=BLUE,activebackground=PANEL2,activeforeground=BLUE,relief="flat",font=("Segoe UI",8,"underline")).pack(anchor="w",pady=(4,0))
 
     def filtered(self):
         return [i for i,q in enumerate(self.bank) if (self.topic.get()=="Alle Themen" or q["topic"]==self.topic.get()) and (self.qtype.get()=="Alle Fragetypen" or (self.qtype.get()=="Multiple Choice" and q["type"]=="multiple_choice") or (self.qtype.get()=="Offene Fragen" and q["type"]=="open"))]
@@ -293,7 +353,9 @@ class Trainer:
             messagebox.showinfo("Schwachstellen","Noch keine Schwachstellen zum Üben vorhanden.")
             return
         self.client=None
-        self.launch(indices,"weak")
+        code=generate_code(); order=seeded_questions([self.bank[i] for i in indices],code,60)
+        # Weakness lists are user-local, so their session code cannot safely synchronize across participants.
+        self.launch([indices[j] for j in order],"weak")
 
     def weak_menu(self):
         ids=weak_ids(self.data["weak"]); self.clear(); ttk.Label(self.content,text=f"Schwachstellen · {len(ids)} Fragen",style="Title.TLabel").pack(anchor="w",pady=8)
@@ -327,9 +389,9 @@ class Trainer:
     def group_menu(self):
         self.clear(); ttk.Label(self.content,text="Gemeinsam lernen",style="Title.TLabel").pack(anchor="w",pady=8)
         ttk.Label(self.content,text="Wichtig: Online-Räume brauchen einen eigenen, erreichbaren Relay-Server (z. B. selbst gehostet). GitHub und Render sind nicht erforderlich. Ohne Online-Server kannst du den LAN-Modus im selben lokalen Netzwerk nutzen; Lernen, Prüfung und Fortschritt funktionieren vollständig offline.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=6)
-        ttk.Label(self.content,text="Online-Räume nutzen einen HTTP-Relay. Code und Beitritt starten dieselbe ungefilterte Standardkonfiguration mit allen Fragen. Namen und beantwortet/richtig werden live synchronisiert; Filter und Schwachstellen bleiben lokal.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=6)
-        row=ttk.Frame(self.content); row.pack(fill="x",pady=8); ttk.Label(row,text="Relay-Server-URL").pack(side="left"); self.relay_url_var=tk.StringVar(value=self.relay_url); ttk.Entry(row,textvariable=self.relay_url_var,width=55).pack(side="left",padx=8,ipady=5); ttk.Button(row,text="Speichern",command=self.save_relay_url).pack(side="left")
-        row=ttk.Frame(self.content); row.pack(fill="x",pady=12); self.joinvar=tk.StringVar(); ttk.Entry(row,textvariable=self.joinvar,width=18).pack(side="left",ipady=7); ttk.Button(row,text="Beitreten",style="Primary.TButton",command=self.join_code).pack(side="left",padx=8); ttk.Button(row,text="Online-Raum erstellen",command=self.host_room).pack(side="left",padx=8)
+        ttk.Label(self.content,text="Online-Räume nutzen einen HTTP-Relay. Code und Beitritt starten dieselbe ungefilterte Standardkonfiguration mit 60 Fragen. Namen und beantwortet/richtig werden live synchronisiert; Filter und Schwachstellen bleiben lokal.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=6)
+        row=ttk.Frame(self.content); row.pack(fill="x",pady=8); ttk.Label(row,text="Relay-Server-URL").pack(side="left"); ttk.Entry(row,textvariable=self.relay_url_var,width=55).pack(side="left",padx=8,ipady=5); ttk.Button(row,text="Speichern",command=self.save_relay_url).pack(side="left")
+        row=ttk.Frame(self.content); row.pack(fill="x",pady=12); self.joinvar=getattr(self,"home_joinvar",tk.StringVar()); ttk.Entry(row,textvariable=self.joinvar,width=18).pack(side="left",ipady=7); ttk.Button(row,text="Beitreten",style="Primary.TButton",command=self.join_code).pack(side="left",padx=8); ttk.Button(row,text="Online-Raum erstellen",command=self.host_room).pack(side="left",padx=8)
         if self.room_info:
             if self.room_info.get("lan"):
                 room_status=f"LAN-Raum aktiv · Lerncode: {self.room_info['code']} · Port: {self.room_info['port']}"
@@ -391,15 +453,22 @@ class Trainer:
         try:
             result=room_request(host,port,code,"join",name.strip()[:32],timeout=3)
             self.client={"host":host,"port":port,"key":code}; self.client_name=name.strip()[:32]
-            self.launch(seeded_questions(self.bank,code,len(self.bank)),"learn",code)
+            self.launch(seeded_questions(self.bank,code,60),"learn",code)
             self.display_members(result.get("members",[]))
         except (OSError, ValueError, json.JSONDecodeError) as e:
             messagebox.showerror("LAN-Beitritt fehlgeschlagen",f"Der LAN-Raum ist nicht erreichbar oder der Code stimmt nicht. Prüfe Host, Port, Firewall und Netzwerk. Details: {e}")
 
     def join_code(self):
         try:
-            p=decode_code(self.joinvar.get()); ids=seeded_questions(self.bank,p["seed"],len(self.bank))
+            entered=getattr(self,"home_joinvar",None)
+            raw=entered.get() if entered is not None else self.joinvar.get()
+            if raw.strip()=="Code eingeben": raw=""
+            p=decode_code(raw); ids=seeded_questions(self.bank,p["seed"],60)
         except Exception as e: messagebox.showerror("Code ungültig",str(e)); return
+        if not self.relay_url_var.get().strip():
+            self.group_menu()
+            messagebox.showinfo("Server-Einstellungen","Für den Beitritt über den fünfstelligen Code wird ein Relay-Server benötigt. Trage die Server-URL ein oder nutze im Gruppenmenü den LAN-Beitritt mit Host und Port.")
+            return
         name=simpledialog.askstring("Name","Dein Name für die Lernrunde:",parent=self.root) or "Teilnehmer"
         if not name.strip(): name="Teilnehmer"
         if not self.save_relay_url(): return
@@ -411,20 +480,23 @@ class Trainer:
 
     def start_learn(self):
         if self.room_info and not self.room_info.get("lan"):
-            ids=seeded_questions(self.bank,self.room_info["code"],len(self.bank)); self.client={"api":self.room_info["api"],"code":self.room_info["code"],"token":self.room_info["token"]}; self.launch(ids,"learn",self.room_info["code"]); return
+            ids=seeded_questions(self.bank,self.room_info["code"],60); self.client={"api":self.room_info["api"],"code":self.room_info["code"],"token":self.room_info["token"]}; self.launch(ids,"learn",self.room_info["code"]); return
         if self.room_info and self.room_info.get("lan"):
-            ids=seeded_questions(self.bank,self.room_info["code"],len(self.bank))
+            ids=seeded_questions(self.bank,self.room_info["code"],60)
             self.client={"host":"127.0.0.1","port":self.room_info["port"],"key":self.room_info["key"]}
             self.launch(ids,"learn",self.room_info["code"]); return
         candidates=self.filtered()
         if not candidates: messagebox.showinfo("Auswahl","Keine Fragen für diese Filter."); return
         self.client=None
+        code=generate_code()
         if len(candidates)==len(self.bank):
-            code=generate_code(); ids=seeded_questions(self.bank,code,len(self.bank)); self.launch(ids,"learn",code)
+            # A shared five-character code must reproduce precisely the same sequence on every client.
+            ids=seeded_questions(self.bank,code,60)
+            self.launch(ids,"learn",code)
         else:
-            seed=random.SystemRandom().randrange(1,2**31); rng=random.Random(seed); pool=list(candidates); ids=[]; weak=set(weak_ids(self.data["weak"]))
-            while pool and len(ids)<min(60,len(pool)):
-                weights=[4 if self.bank[i]["id"] in weak else 1 for i in pool]; n=rng.choices(range(len(pool)),weights=weights,k=1)[0]; ids.append(pool.pop(n))
+            # Filtered local rounds retain weak-question weighting and do not advertise a misleading group code.
+            weak=set(weak_ids(self.data["weak"]))
+            ids=weighted_learning_questions(self.bank,code,weak,candidates,60)
             self.launch(ids,"learn")
 
     def launch(self,ids,mode,code=None,seed=None):
@@ -441,7 +513,7 @@ class Trainer:
             self.code_entry=tk.Entry(share,readonlybackground=PANEL,bg=PANEL,fg=GREEN,font=("Consolas",13,"bold"),width=8,justify="center",relief="flat")
             self.code_entry.insert(0,self.code); self.code_entry.configure(state="readonly"); self.code_entry.pack(side="left")
             self.code_entry.bind("<Control-a>",lambda e:(self.code_entry.selection_range(0,"end"),"break"))
-            tk.Button(share,text="Code kopieren",command=self.copy_code,bg="#e9efff",fg=FG,relief="flat",padx=10,pady=5).pack(side="left",padx=9)
+            tk.Button(share,text="Code kopieren",command=self.copy_code,bg=PANEL2,fg=FG,activebackground=LINE,activeforeground=FG,relief="flat",padx=10,pady=5).pack(side="left",padx=9)
         elif self.mode=="exam":
             ttk.Label(self.content,text="Prüfungssimulationen haben keinen Gruppen-Lerncode.",style="Muted.TLabel").pack(anchor="w",pady=7)
         self.progress_label=ttk.Label(self.content,text="",style="Muted.TLabel"); self.progress_label.pack(fill="x",pady=5)
@@ -449,6 +521,8 @@ class Trainer:
         self.qpanel=tk.Frame(self.content,bg=PANEL,padx=22,pady=20); self.qpanel.pack(fill="both",expand=True)
         self.topic_label=tk.Label(self.qpanel,text="",bg=PANEL,fg=BLUE,font=("Segoe UI",10,"bold")); self.topic_label.pack(anchor="w")
         self.question_label=tk.Label(self.qpanel,text="",bg=PANEL,fg=FG,font=("Segoe UI",16,"bold"),wraplength=960,justify="left",anchor="w"); self.question_label.pack(fill="x",anchor="w",pady=12)
+        self.answer_count_badge=make_answer_count_badge(self.qpanel)
+        self.answer_count_badge.pack(anchor="w",pady=(0,12))
         self.opts=tk.Frame(self.qpanel,bg=PANEL); self.opts.pack(fill="both",expand=True,anchor="nw")
         self.feedback=tk.Label(self.qpanel,text="",bg=PANEL,fg=FG,font=("Segoe UI",10),wraplength=950,justify="left",anchor="w"); self.feedback.pack(fill="x",pady=7)
         bottom=ttk.Frame(self.content); bottom.pack(fill="x",pady=12)
@@ -465,7 +539,15 @@ class Trainer:
     def render_question(self):
         for w in self.opts.winfo_children(): w.destroy()
         q=self.bank[self.ids[self.pos]]; self.topic_label.config(text=f"{q['topic']}  ·  {'Multiple Choice' if q['type']=='multiple_choice' else 'Offene Frage'}")
-        self.question_label.config(text=q["question"]); self.progress_label.config(text=f"Frage {self.pos+1} von {len(self.ids)}   ·   Gewusst/richtig: {len(self.correct)}")
+        self.question_label.config(text=q["question"])
+        badge_text=answer_count_label(q)
+        if badge_text:
+            self.answer_count_badge.config(text=badge_text)
+            if not self.answer_count_badge.winfo_manager():
+                self.answer_count_badge.pack(before=self.opts,anchor="w",pady=(0,12))
+        else:
+            self.answer_count_badge.pack_forget()
+        self.progress_label.config(text=f"Frage {self.pos+1} von {len(self.ids)}   ·   Gewusst/richtig: {len(self.correct)}")
         self.progressbar["value"]=(self.pos+1)/len(self.ids)*100; self.prev_btn.config(state="normal" if self.pos else "disabled")
         self.feedback.config(text=""); self.choice_vars={}; self.checked=False
         ans=self.answers.get(self.pos,{})
@@ -534,11 +616,15 @@ class Trainer:
             ttk.Label(self.content,text="Prüfung abgeschlossen",style="Title.TLabel").pack(anchor="w",pady=12)
             ttk.Label(self.content,text=f"{right} von {total} richtig  ·  {score['percent']:.0f} %",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=10)
             ttk.Label(self.content,text="BESTANDEN" if score["passed"] else "NICHT BESTANDEN",foreground=GREEN if score["passed"] else RED,font=("Segoe UI",16,"bold")).pack(anchor="w",pady=8)
-            ttk.Button(self.content,text="Zur Startseite",command=self.show_home).pack(anchor="w",pady=15)
+            ttk.Button(self.content,text="Neue 60 Fragen",style="Primary.TButton",command=self.start_exam).pack(anchor="w",pady=8); ttk.Button(self.content,text="Zur Startseite",command=self.show_home).pack(anchor="w",pady=5)
         else:
-            record_session("Schwachstellen" if self.mode=="weak" else "Lernen",len(self.ids),len(self.correct)); self.data=read_store()
-            messagebox.showinfo("Lernrunde beendet",f"Als richtig/gewusst: {len(self.correct)} von {len(self.ids)}")
-            self.show_home()
+            record_session("Schwachstellen" if self.mode=="weak" else "Lernen",len(self.ids),len(self.correct)); self.data=read_store(); self.clear()
+            ttk.Label(self.content,text="Lernrunde abgeschlossen",style="Title.TLabel").pack(anchor="w",pady=12)
+            ttk.Label(self.content,text=f"{len(self.correct)} von {len(self.ids)} richtig / gewusst",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=10)
+            ttk.Label(self.content,text="Dein Durchlauf umfasst bis zu 60 Fragen. Filter können die Anzahl reduzieren.",style="Muted.TLabel").pack(anchor="w",pady=4)
+            ttk.Button(self.content,text="Neue 60 Fragen",style="Primary.TButton",command=self.start_learn).pack(anchor="w",pady=8)
+            if self.mode=="weak": ttk.Button(self.content,text="Schwachstellen erneut üben",command=self.start_weak).pack(anchor="w",pady=5)
+            ttk.Button(self.content,text="Zur Startseite",command=self.show_home).pack(anchor="w",pady=5)
     def update_sync(self):
         if not self.client:return
         if "api" in self.client:
