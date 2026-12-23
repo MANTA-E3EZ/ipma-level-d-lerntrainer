@@ -1,0 +1,573 @@
+{
+  "version": 1,
+  "anzahl": 81,
+  "fragen": [
+    {
+      "id": "pm-01-01",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Beschreiben Sie sequenzielle Projektphasen.",
+      "loesung": "Ein sequenzielles Projekt durchläuft aufeinanderfolgende Phasen, typischerweise Initiierung/Auftrag, Definition und Planung, Durchführung und Steuerung sowie Abschluss. Phasenergebnisse und Entscheidungspunkte bilden Übergaben; Änderungen an bereits abgeschlossenen Ergebnissen werden kontrolliert behandelt.",
+      "erklaerung": "Die genaue Phasenbezeichnung variiert je nach Organisation und Vorgehensmodell. Das Kennzeichen ist die überwiegend planbasierte, schrittweise Abfolge mit definierten Freigaben."
+    },
+    {
+      "id": "pm-01-02",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Nennen Sie drei agile Vorgehensweisen.",
+      "loesung": "Drei Beispiele sind Scrum, Kanban und Extreme Programming (XP).",
+      "erklaerung": "Alle drei sind agile Vorgehensweisen, unterscheiden sich aber im Schwerpunkt: Scrum arbeitet in Sprints und mit klaren Verantwortlichkeiten, Kanban steuert den Arbeitsfluss, XP betont technische Entwicklungspraktiken."
+    },
+    {
+      "id": "pm-01-03",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Welche Merkmale hat ein agiles Projektportfolio?",
+      "loesung": "Ein agiles Portfolio enthält strategisch ausgerichtete, oft kleinere und inkrementelle Vorhaben; es wird regelmäßig anhand von Wertbeitrag, Risiken, Kapazität und neuen Erkenntnissen priorisiert. Finanzierung und Ressourcen können schrittweise angepasst werden, statt alle Vorhaben unverändert langfristig festzuschreiben.",
+      "erklaerung": "Ein agiles Portfolio ermöglicht schnelle Reaktion auf Markt- und Strategieänderungen. Es braucht dennoch Governance, Transparenz und klare Priorisierungsentscheidungen."
+    },
+    {
+      "id": "pm-01-04",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Welche Projektorganisationsformen kennen Sie?",
+      "loesung": "Typische Formen sind die reine Projektorganisation, die Einfluss-/Stabs-Projektorganisation und die Matrix-Projektorganisation.",
+      "erklaerung": "Sie unterscheiden sich vor allem darin, wie Weisungsbefugnis, Verantwortung und Ressourcen zwischen Projekt und Linie verteilt sind. In der Praxis gibt es Mischformen."
+    },
+    {
+      "id": "pm-01-05",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Warum gilt die Entwicklung eines neuen Flugzeugs als komplex?",
+      "loesung": "Ein neues Flugzeug ist komplex, weil zahlreiche technische Teilsysteme, Disziplinen, Lieferanten und Zulassungsanforderungen voneinander abhängen. Hohe Sicherheitsanforderungen, lange Entwicklungsdauer, große Kosten und schwer vorhersehbare Wechselwirkungen erhöhen Unsicherheit und Änderungsfolgen.",
+      "erklaerung": "Komplexität entsteht nicht bloß durch Größe, sondern durch viele vernetzte Elemente und Dynamik. Eine Änderung etwa an Triebwerk, Gewicht oder Software kann mehrere weitere Bereiche beeinflussen."
+    },
+    {
+      "id": "pm-01-06",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Was unterscheidet agil und sequenziell im Risikoumgang?",
+      "loesung": "Sequenzielles Vorgehen versucht Risiken früh durch umfassende Analyse, Planung, Tests und Freigaben zu erkennen und zu vermeiden bzw. zu begrenzen. Agiles Vorgehen reduziert Unsicherheit durch kurze Lern- und Lieferzyklen, frühes Feedback und häufige Überprüfung; Risiken werden fortlaufend neu bewertet.",
+      "erklaerung": "Beide Ansätze brauchen Risikomanagement. Agil bedeutet nicht, Risiken zu ignorieren, und sequenziell bedeutet nicht, dass Unsicherheit vollständig beseitigt werden kann."
+    },
+    {
+      "id": "pm-01-07",
+      "kategorie": "Projektgrundlagen und -methoden",
+      "frage": "Welche Kriterien definieren Projektkomplexität?",
+      "loesung": "Projektkomplexität wird unter anderem durch Anzahl und Vernetzung der Elemente, Vielfalt der Beteiligten und Interessen, technische Neuartigkeit, Dynamik/Unsicherheit, Umfang sowie zeitliche, räumliche und organisatorische Verteilung geprägt.",
+      "erklaerung": "Komplexität ist mehrdimensional und nicht mit bloßer Projektgröße gleichzusetzen. Je stärker Abhängigkeiten und Veränderungen, desto schwieriger sind Ursache-Wirkungs-Beziehungen vorherzusagen."
+    },
+    {
+      "id": "pm-02-01",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Was ist ein PSP?",
+      "loesung": "Ein Projektstrukturplan (PSP) ist die hierarchische, vollständige Gliederung des gesamten Projektumfangs in überschaubare Bestandteile bis hin zu Arbeitspaketen.",
+      "erklaerung": "Der PSP beantwortet, was im Projekt zu leisten ist, nicht zwingend wann oder in welcher Reihenfolge. Er schafft eine gemeinsame Grundlage für Zuständigkeiten, Termine, Kosten und Fortschrittsmessung."
+    },
+    {
+      "id": "pm-02-02",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Nennen Sie drei Strukturelemente des PSP.",
+      "loesung": "Drei typische Strukturelemente sind Teilprojekt, Arbeitspaket und Vorgang/Arbeitsschritt.",
+      "erklaerung": "Bezeichnungen können organisationsabhängig sein. Wichtig ist, dass der PSP von der Gesamtaufgabe systematisch zu handhabbaren, eindeutig beschreibbaren Elementen zerlegt wird."
+    },
+    {
+      "id": "pm-02-03",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Darf nur eine PSP-Gliederungsart genutzt werden? Begründen.",
+      "loesung": "Nein. In einem PSP dürfen Gliederungsarten kombiniert werden, sofern die Logik je Ebene klar und die Zerlegung vollständig sowie überschneidungsfrei bleibt; etwa zunächst nach Lieferobjekten und darunter nach Teilprojekten oder Phasen.",
+      "erklaerung": "Eine einzige Gliederungsart ist nicht zwingend. Unklare oder auf derselben Ebene vermischte Kriterien erschweren Vollständigkeitsprüfung und Verantwortungszuordnung."
+    },
+    {
+      "id": "pm-02-04",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Definieren Sie Arbeitspaket-Abnahmekriterien.",
+      "loesung": "Arbeitspaket-Abnahmekriterien sind vorab vereinbarte, objektiv prüfbare Bedingungen, anhand derer Auftraggeber oder zuständige Stelle entscheidet, ob das Arbeitspaket akzeptiert wird. Sie beschreiben erwartete Ergebnisse, Qualität, Umfang und gegebenenfalls Nachweise oder Toleranzen.",
+      "erklaerung": "Konkrete Kriterien vermeiden unterschiedliche Erwartungen am Ende. Sie sollten messbar sein und im Einklang mit Anforderungen und Liefergegenständen stehen."
+    },
+    {
+      "id": "pm-02-05",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Erklären Sie Timeboxing.",
+      "loesung": "Timeboxing bedeutet, für eine Aktivität oder Iteration eine feste Zeitspanne mit klarer Zeitgrenze festzulegen. Innerhalb dieser Zeit wird auf das vereinbarte Ziel hingearbeitet; bei Bedarf wird eher der Umfang angepasst als das Zeitfenster verlängert.",
+      "erklaerung": "Das Verfahren schafft Fokus und begrenzt Aufwand. Im Scrum sind Sprints beispielsweise feste Timeboxes."
+    },
+    {
+      "id": "pm-02-06",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Was ist Fast-Tracking?",
+      "loesung": "Fast-Tracking ist die Beschleunigung des Terminplans, indem ursprünglich sequenzielle Aktivitäten ganz oder teilweise parallel ausgeführt werden.",
+      "erklaerung": "Das kann die Gesamtdauer verkürzen, erhöht aber Koordinations- und Nacharbeitsrisiken, weil Ergebnisse einer Aktivität noch nicht vollständig vorliegen."
+    },
+    {
+      "id": "pm-02-07",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Was ist Crashing?",
+      "loesung": "Crashing ist die Verkürzung eines Projektterminplans durch zusätzliche Ressourcen oder Mehrarbeit auf kritischen Vorgängen, typischerweise gegen zusätzliche Kosten.",
+      "erklaerung": "Crashing ist sinnvoll, wenn die betroffenen Vorgänge tatsächlich terminbestimmend sind und die Kosten der Beschleunigung vertretbar bleiben. Mehr Personal verkürzt nicht automatisch jede Tätigkeit."
+    },
+    {
+      "id": "pm-02-08",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Nennen Sie die vier AOB mit je einem Beispiel.",
+      "loesung": "Annahme: „AOB“ meint hier Anordnungsbeziehungen zwischen Vorgängen. Die vier Typen sind Ende–Anfang (EA: Entwurf fertig, dann Bau beginnen), Anfang–Anfang (AA: Bau beginnen, dann parallel Dokumentation beginnen), Ende–Ende (EE: Montage und Abschlussprüfung müssen beide beendet sein) sowie Anfang–Ende (AE: neuer Dienst beginnt, erst dann endet alter Dienst).",
+      "erklaerung": "AOB ist eine gebräuchliche Kurzform für die logischen Abhängigkeiten in einem Netzplan; Zuordnung und Beispiele können je nach Aufgabenmaterial anders gemeint sein. Die Musterlösung legt diese Terminplanungs-Bedeutung offen zugrunde."
+    },
+    {
+      "id": "pm-02-09",
+      "kategorie": "Projektplanung und -strukturierung",
+      "frage": "Was ist ein Meilenstein im PM?",
+      "loesung": "Ein Meilenstein ist ein bedeutendes Ereignis oder Prüftermin im Projekt, der einen wichtigen Zustand, ein Ergebnis oder eine Entscheidung markiert und üblicherweise keine Dauer hat.",
+      "erklaerung": "Meilensteine dienen Orientierung, Freigaben und Fortschrittskontrolle. Sie sind keine Arbeitspakete, sondern markieren deren Ergebnis bzw. einen Entscheidungspunkt."
+    },
+    {
+      "id": "pm-03-01",
+      "kategorie": "Ressourcen- und Kapazitätsmanagement",
+      "frage": "Was ist eine engpassorientierte Ressource?",
+      "loesung": "Eine engpassorientierte Ressource ist eine Ressource, deren begrenzte Verfügbarkeit oder Kapazität den Ablauf bzw. Fertigstellungstermin des Projekts wesentlich bestimmt, etwa ein nur einmal verfügbares Spezialprüfgerät.",
+      "erklaerung": "Ein Engpass kann eine Person, Fähigkeit, Anlage oder ein Budget sein. Zusätzlicher Bedarf an nicht knappen Ressourcen löst den Engpass nicht."
+    },
+    {
+      "id": "pm-03-02",
+      "kategorie": "Ressourcen- und Kapazitätsmanagement",
+      "frage": "Erklären Sie engpassorientiertes Ressourcenmanagement.",
+      "loesung": "Zuerst werden kritische Ressourcen und ihre verfügbare Kapazität ermittelt; danach werden Aktivitäten so priorisiert und zeitlich eingeplant, dass Engpässe möglichst wirksam genutzt werden. Bei Konflikten werden Termine, Umfang oder Zuteilungen abgestimmt und der Plan regelmäßig gegen tatsächliche Verfügbarkeit aktualisiert.",
+      "erklaerung": "Dieses Vorgehen richtet Planung an der tatsächlich limitierenden Ressource aus. Es vermindert unrealistische Parallelplanung und macht Zielkonflikte früh sichtbar."
+    },
+    {
+      "id": "pm-03-03",
+      "kategorie": "Ressourcen- und Kapazitätsmanagement",
+      "frage": "Bei welcher Ressourcenart ist Qualifikation erforderlich? Beispiel.",
+      "loesung": "Qualifikationsgebundene Ressourcen sind insbesondere personelle Ressourcen bzw. spezifische Kompetenzen. Beispiel: Für die sicherheitskritische Abnahme einer Elektroanlage wird eine entsprechend qualifizierte Elektrofachkraft benötigt.",
+      "erklaerung": "Personen mit unterschiedlichen Kompetenzen sind nicht beliebig austauschbar. Verfügbarkeit muss daher sowohl in Stunden als auch nach erforderlicher Qualifikation geplant werden."
+    },
+    {
+      "id": "pm-03-04",
+      "kategorie": "Ressourcen- und Kapazitätsmanagement",
+      "frage": "Wie berechnen Sie Kapazität bei 40% von 40 h/Woche?",
+      "loesung": "40 % von 40 Stunden pro Woche = 0,40 × 40 = 16 Stunden pro Woche Projektkapazität.",
+      "erklaerung": "Die Prozentangabe bezeichnet den Anteil der Wochenarbeitszeit, der dem Projekt zur Verfügung steht. Abwesenheiten und sonstige Einschränkungen sind bei einer realen Planung zusätzlich zu berücksichtigen."
+    },
+    {
+      "id": "pm-03-05",
+      "kategorie": "Ressourcen- und Kapazitätsmanagement",
+      "frage": "Wie wirkt die Matrix-Projektorganisation auf Kapazitäten?",
+      "loesung": "In der Matrix arbeiten Mitarbeitende gleichzeitig für Linie und Projekt; Kapazitäten werden zwischen Linienverantwortlichen und Projektleitung abgestimmt. Das erleichtert flexiblen Ressourceneinsatz, kann aber zu konkurrierenden Prioritäten und Doppelbelastung führen.",
+      "erklaerung": "Die Projektleitung verfügt je nach Matrixstärke über unterschiedlich viel Weisungsbefugnis. Verbindliche Kapazitätszusagen und Eskalationswege sind deshalb wesentlich."
+    },
+    {
+      "id": "pm-04-01",
+      "kategorie": "Risikomanagement",
+      "frage": "Wie wird ein Risikowert berechnet?",
+      "loesung": "Ein einfacher Risikowert ergibt sich aus Eintrittswahrscheinlichkeit (EW) × Tragweite/Auswirkung (TW). Beispiel: EW 0,3 × Schadenshöhe 10.000 € = erwarteter Risikowert 3.000 €; bei ordinalen Skalen wird meist ein relativer Prioritätswert gebildet.",
+      "erklaerung": "Die Multiplikation ist eine vereinfachte Bewertungsmethode und setzt sinnvoll interpretierbare Werte voraus. Bei qualitativen Skalen ist das Produkt ein Rang-/Prioritätsindikator, kein präziser Geldbetrag."
+    },
+    {
+      "id": "pm-04-02",
+      "kategorie": "Risikomanagement",
+      "frage": "Nennen und erklären Sie Maßnahmenkategorien.",
+      "loesung": "Für Bedrohungen sind die üblichen Reaktionsstrategien: vermeiden (Ursache beseitigen), vermindern (Wahrscheinlichkeit oder Auswirkung senken), übertragen/teilen (Folgen vertraglich oder versicherungstechnisch verlagern) und akzeptieren (bewusst tragen, gegebenenfalls mit Notfallplan).",
+      "erklaerung": "Die konkrete Maßnahmenwahl hängt von Ursache, Bewertung, Kosten und Risikobereitschaft ab. Bei Chancen verwendet man oft spiegelbildliche Strategien wie nutzen, erhöhen, teilen oder akzeptieren."
+    },
+    {
+      "id": "pm-04-03",
+      "kategorie": "Risikomanagement",
+      "frage": "Erläutern Sie zwei Risikostrategien.",
+      "loesung": "Zwei Strategien für Bedrohungen sind vermeiden und vermindern. Vermeiden beseitigt die Risikoquelle oder ändert den Plan so, dass die Bedrohung nicht mehr auftreten kann; vermindern senkt Eintrittswahrscheinlichkeit oder Auswirkung durch vorbeugende Maßnahmen.",
+      "erklaerung": "Die Strategien sind nicht austauschbar: Vermeidung verändert die Exposition grundsätzlich, während Verminderung verbleibendes Restrisiko übrig lassen kann."
+    },
+    {
+      "id": "pm-04-04",
+      "kategorie": "Risikomanagement",
+      "frage": "Wie wenden Sie „verringern“ an? Beispiel.",
+      "loesung": "„Verringern“ heißt, gezielt die Eintrittswahrscheinlichkeit und/oder die Schadensauswirkung abzusenken. Beispiel: Bei möglichem Lieferverzug wird ein kritisches Bauteil früh bestellt und ein alternativer Lieferant qualifiziert.",
+      "erklaerung": "Die Maßnahme sollte eine verantwortliche Person, Termin und erwartete Wirkung haben. Nach ihrer Umsetzung wird das verbleibende Restrisiko neu bewertet."
+    },
+    {
+      "id": "pm-04-05",
+      "kategorie": "Risikomanagement",
+      "frage": "Wann akzeptieren Sie ein Risiko? Kriterien.",
+      "loesung": "Ein Risiko kann akzeptiert werden, wenn sein verbleibender Wert innerhalb der festgelegten Risikotoleranz liegt und eine Gegenmaßnahme unverhältnismäßig teuer, unwirksam oder nicht praktikabel wäre. Verantwortliche müssen die Akzeptanz kennen und nötigenfalls genehmigen; bei hohen Auswirkungen sind Überwachung und Notfallplan angezeigt.",
+      "erklaerung": "Akzeptanz bedeutet eine bewusste Entscheidung, nicht fehlende Bearbeitung. Rechtliche, Sicherheits- oder verbindliche Compliance-Anforderungen dürfen dadurch nicht umgangen werden."
+    },
+    {
+      "id": "pm-04-06",
+      "kategorie": "Risikomanagement",
+      "frage": "Nennen Sie zwei Begriffe für Risiko-Auswirkung.",
+      "loesung": "Zwei gebräuchliche Begriffe sind Tragweite und Schadenshöhe (auch Auswirkung bzw. Konsequenz).",
+      "erklaerung": "Sie bezeichnen die Folgen, falls das Risiko eintritt; die Eintrittswahrscheinlichkeit ist davon getrennt zu betrachten."
+    },
+    {
+      "id": "pm-04-07",
+      "kategorie": "Risikomanagement",
+      "frage": "Wie bewerten Sie Risiken qualitativ ohne Wahrscheinlichkeiten?",
+      "loesung": "Qualitativ bewertet man Risiken anhand einer vereinbarten Skala, z. B. niedrig/mittel/hoch für Wahrscheinlichkeit und Auswirkung, und ordnet sie in einer Risikomatrix ein. Auch Expertenurteil, Evidenz und Unsicherheit werden dokumentiert, ohne eine scheinpräzise Zahl zu behaupten.",
+      "erklaerung": "Qualitative Verfahren sind nützlich, wenn belastbare statistische Daten fehlen. Einheitliche Skalen und gemeinsame Kalibrierung machen die Bewertungen vergleichbarer."
+    },
+    {
+      "id": "pm-04-08",
+      "kategorie": "Risikomanagement",
+      "frage": "Geben Sie ein Beispiel für qualitative Bewertung.",
+      "loesung": "Beispiel: „Verzögerung einer Genehmigung“ wird als Eintrittswahrscheinlichkeit mittel und Auswirkung hoch eingestuft; daher ergibt sich insgesamt eine hohe Priorität und es wird frühzeitig mit der Behörde abgestimmt.",
+      "erklaerung": "Die Einstufung beruht auf ordinalen Kategorien und dem vereinbarten Bewertungsraster. Sie illustriert, wie eine qualitative Einschätzung zu einer konkreten Reaktion führt."
+    },
+    {
+      "id": "pm-04-09",
+      "kategorie": "Risikomanagement",
+      "frage": "Wie bewerten Sie quantitativ mit EW×TW?",
+      "loesung": "Quantitativ multipliziert man EW als Dezimalzahl mit dem monetarisierten oder anderweitig quantifizierten Folgenwert: z. B. 20 % × 50.000 € = 10.000 € erwarteter Risikowert.",
+      "erklaerung": "Die Berechnung eignet sich für vergleichbare, belastbar geschätzte Werte. Sie ist eine Erwartungswert-Näherung und ersetzt keine Betrachtung von Extremfolgen oder Abhängigkeiten."
+    },
+    {
+      "id": "pm-04-10",
+      "kategorie": "Risikomanagement",
+      "frage": "Aktualisieren Sie eine Risikotabelle nach AP-Abschluss.",
+      "loesung": "Nach Abschluss eines Arbeitspakets prüft man betroffene Risiken: eingetretene Risiken als Issues/Probleme erfassen, erledigte oder nicht mehr relevante Risiken schließen, verbleibende Risiken samt EW, Auswirkung und Maßnahmen neu bewerten sowie neue Risiken ergänzen. Verantwortliche, Status, Termine und Eskalationen werden aktualisiert.",
+      "erklaerung": "Ein AP-Abschluss verändert Exposition und Informationsstand. Die Risikoliste sollte daher aktuell bleiben und nicht lediglich archiviert werden."
+    },
+    {
+      "id": "pm-04-11",
+      "kategorie": "Risikomanagement",
+      "frage": "Auto startet jedes 10. Mal nicht: p(nicht starten) bei zwei Versuchen?",
+      "loesung": "Die Ausfallwahrscheinlichkeit je Startversuch beträgt 10 %. Bei zwei unabhängigen Versuchen ist die Wahrscheinlichkeit, dass mindestens ein Versuch fehlschlägt, 1 − (0,9)² = 19 %; dass beide scheitern, ist 0,1² = 1 %, und dass mindestens ein Versuch startet, 99 %. Für die Formulierung „p(nicht starten) bei zwei Versuchen“ ist 19 % die Wahrscheinlichkeit mindestens eines Nichtstarts; die Ereignisdefinition sollte genannt werden.",
+      "erklaerung": "Die Frage ist mehrdeutig, weil sie nicht sagt, ob mindestens ein Fehlstart oder zweimaliges Scheitern gemeint ist. Die Rechnung setzt unabhängige Versuche mit jeweils 10 % Ausfallwahrscheinlichkeit voraus; bei Abhängigkeit wäre eine andere Modellierung nötig."
+    },
+    {
+      "id": "pm-04-12",
+      "kategorie": "Risikomanagement",
+      "frage": "Wie dokumentieren Sie Risiken im Projektverlauf?",
+      "loesung": "Risiken werden fortlaufend in einem Risikoregister dokumentiert: Beschreibung/Ursache und mögliche Wirkung, Eintrittswahrscheinlichkeit, Auswirkung bzw. Priorität, Strategie und Maßnahmen, Verantwortliche, Termine, Status, Restrisiko und Verknüpfungen. Änderungen und Entscheidungen werden nachvollziehbar datiert und regelmäßig berichtet.",
+      "erklaerung": "Ein einheitliches Register ermöglicht Überwachung und Verantwortlichkeit. Im Verlauf werden Risiken bewertet, Maßnahmen nachverfolgt, neue Risiken aufgenommen und eingetretene Risiken als Probleme weiterbearbeitet."
+    },
+    {
+      "id": "pm-05-01",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Wie heißt die Stakeholder-Analyse nach Macht/Einfluss?",
+      "loesung": "Das ist die Macht-Interessen-Matrix (Power-Interest-Grid), häufig auch Einfluss-Interessen-Matrix genannt.",
+      "erklaerung": "Sie ordnet Stakeholder nach Einfluss/Macht und Interesse ein und hilft, passende Einbindungs- und Kommunikationsstrategien abzuleiten."
+    },
+    {
+      "id": "pm-05-02",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Was beschreibt die Strategie des Stakeholdermanagements?",
+      "loesung": "Die Stakeholdermanagement-Strategie beschreibt, wie relevante Anspruchsgruppen analysiert, priorisiert und über den Projektverlauf eingebunden werden, um Unterstützung zu gewinnen, Erwartungen zu steuern und Widerstände zu bearbeiten.",
+      "erklaerung": "Sie legt typischerweise gewünschte Beziehung bzw. Einbindungsgrad, Maßnahmen, Verantwortliche und Überprüfungszeitpunkte fest. Sie ist projektbezogen und wird bei Änderungen aktualisiert."
+    },
+    {
+      "id": "pm-05-03",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Benennen Sie drei relevante Stakeholder für eine Überlandstromleitung.",
+      "loesung": "Drei Beispiele: betroffene Grundstückseigentümer, zuständige Genehmigungs-/Umweltbehörden und Anwohner bzw. Gemeinden entlang der geplanten Trasse.",
+      "erklaerung": "Weitere mögliche Stakeholder sind Netzbetreiber, Bauunternehmen, Naturschutzverbände oder Energieabnehmer. Die tatsächliche Relevanz hängt von Trasse und Projektkontext ab."
+    },
+    {
+      "id": "pm-05-04",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Nennen Sie die vier Seiten einer Nachricht.",
+      "loesung": "Sachinhalt, Selbstoffenbarung, Beziehung und Appell.",
+      "erklaerung": "Das Vier-Seiten-Modell beschreibt, dass eine Nachricht gleichzeitig diese vier Bedeutungsebenen enthält. Missverständnisse entstehen, wenn Sender und Empfänger unterschiedliche Seiten betonen."
+    },
+    {
+      "id": "pm-05-05",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Definieren Sie verbale und nonverbale Kommunikation mit je einem Beispiel.",
+      "loesung": "Verbale Kommunikation übermittelt Inhalte durch gesprochene oder geschriebene Worte, z. B. eine mündliche Projektbesprechung oder E-Mail. Nonverbale Kommunikation vermittelt Signale ohne Worte, z. B. Mimik, Gestik, Körperhaltung oder Sprechtempo.",
+      "erklaerung": "Nonverbale Signale können die verbale Aussage unterstützen oder ihr widersprechen. Im schriftlichen Austausch fehlen viele dieser Hinweise."
+    },
+    {
+      "id": "pm-05-06",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Welche Bedeutung hat ein Kommunikationsplan?",
+      "loesung": "Ein Kommunikationsplan legt fest, wer welche Informationen wann, wie, an wen und mit welcher Verantwortung erhält. Er sorgt für verlässliche Informationsflüsse, passende Formate und klare Rückkopplung.",
+      "erklaerung": "Der Plan reduziert Informationslücken und unnötige Kommunikation. Er sollte Zielgruppen, Inhalte, Kanäle, Frequenz und Zuständigkeit berücksichtigen."
+    },
+    {
+      "id": "pm-05-07",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Nennen Sie die W‑Fragen der Kommunikationsmatrix.",
+      "loesung": "Die W‑Fragen sind: Wer kommuniziert was, an wen, wann/wie oft, wie bzw. über welchen Kanal und mit welchem Zweck? Häufig kommen Ort/Format und Verantwortlichkeit hinzu.",
+      "erklaerung": "Die genaue Liste variiert je nach Vorlage; entscheidend ist, dass Kommunikationsmatrix und Plan Zuständigkeit, Inhalt, Zielgruppe, Zeitpunkt und Medium eindeutig festlegen."
+    },
+    {
+      "id": "pm-05-08",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Nennen Sie drei Kommunikationsgrundsätze für Web-Meetings.",
+      "loesung": "Drei Grundsätze: vorab klare Agenda und Technikprüfung, Beiträge ausreden lassen und aktiv moderieren, Entscheidungen und Aufgaben mit Verantwortlichen festhalten. Zusätzlich helfen Kamera-/Mikrofonregeln und verständliche, inklusive Sprache.",
+      "erklaerung": "Gute Web-Meetings brauchen Struktur und Beteiligung, weil nonverbale Hinweise und spontane Gesprächsordnung eingeschränkt sein können."
+    },
+    {
+      "id": "pm-05-09",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Nennen Sie zwei Techniken für offene Kommunikation.",
+      "loesung": "Zwei Techniken sind aktives Zuhören (z. B. paraphrasieren und nachfragen) sowie offene, nicht suggestive Fragen stellen.",
+      "erklaerung": "Beide Techniken zeigen echtes Interesse und erleichtern, Anliegen früh zu erkennen. Eine respektvolle, nicht wertende Reaktion stärkt zusätzlich die Offenheit."
+    },
+    {
+      "id": "pm-05-10",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Erklären Sie das Kongruenzprinzip und Folgen von Verstößen.",
+      "loesung": "Das Kongruenzprinzip bedeutet, dass verbale Aussage, Körpersprache und Tonfall stimmig zusammenpassen. Bei Widersprüchen wirkt die Botschaft unglaubwürdig oder mehrdeutig; Vertrauen sinkt und Missverständnisse bzw. Konflikte werden wahrscheinlicher.",
+      "erklaerung": "Empfänger orientieren sich oft stark an nonverbalen Signalen. Kongruenz heißt nicht, immer Zustimmung auszudrücken, sondern die eigene Haltung klar und authentisch zu kommunizieren."
+    },
+    {
+      "id": "pm-05-11",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Wie unterstützt Kommunikation die Team-Kompetenzentwicklung?",
+      "loesung": "Kommunikation entwickelt Teamkompetenz, indem Wissen und Erfahrungen geteilt, Fragen und Feedback ermöglicht sowie Zusammenarbeit reflektiert werden. Regelmäßige Reviews, Pairing, Coaching und Lessons Learned fördern Lernen und schließen Kompetenzlücken.",
+      "erklaerung": "Kompetenz entsteht nicht allein durch Informationsaustausch, sondern durch Anwendung, Rückmeldung und gemeinsame Reflexion. Ein sicheres Gesprächsklima erleichtert das Lernen."
+    },
+    {
+      "id": "pm-05-12",
+      "kategorie": "Stakeholder- und Kommunikationsmanagement",
+      "frage": "Welche Informationen gehören in einen Kommunikationsstatus?",
+      "loesung": "Ein Kommunikationsstatus enthält den Berichtszeitraum, geplante und tatsächlich erfolgte Kommunikation, Zielgruppen und Themen, Reichweite bzw. Teilnahme, Rückmeldungen/Verständnis, offene Informationsbedarfe und Probleme sowie nächste Maßnahmen mit Verantwortlichen und Terminen.",
+      "erklaerung": "Der Status bewertet, ob Kommunikation ihre Ziele erreicht, nicht nur wie viele Nachrichten versendet wurden. Sensible Inhalte sind angemessen zu schützen."
+    },
+    {
+      "id": "pm-06-01",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Beschreiben Sie die Delphi-Methode.",
+      "loesung": "Bei Delphi geben mehrere Fachleute unabhängig und anonym Schätzungen ab. Eine moderierende Person fasst die Ergebnisse zusammen und gibt sie zur erneuten Einschätzung zurück; die Runden werden wiederholt, bis eine begründete Annäherung oder dokumentierte Bandbreite erreicht ist.",
+      "erklaerung": "Anonymität verringert Gruppendruck und Dominanzeffekte. Delphi liefert keine Garantie auf Wahrheit, sondern strukturiertes Expertenurteil mit sichtbarer Streuung."
+    },
+    {
+      "id": "pm-06-02",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Was ist Expertenschätzung?",
+      "loesung": "Expertenschätzung ist eine Prognose zu Aufwand, Dauer, Kosten oder Risiko, die auf Erfahrung und Fachwissen geeigneter Personen beruht.",
+      "erklaerung": "Sie kann analog, parametrisch oder als direkte Einschätzung erfolgen. Annahmen, Unsicherheit und Qualifikation der Experten sollten dokumentiert werden."
+    },
+    {
+      "id": "pm-06-03",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Wofür nutzen Sie Planning Poker?",
+      "loesung": "Planning Poker wird in Scrum zur relativen Aufwandsschätzung von Product-Backlog-Einträgen genutzt. Teammitglieder wählen verdeckt Schätzkarten, decken gleichzeitig auf und besprechen Abweichungen, bevor erneut geschätzt wird.",
+      "erklaerung": "Die Diskussion bringt unterschiedliche Annahmen ans Licht und verhindert, dass erste Stimmen alle beeinflussen. Häufig werden Story Points statt Stunden geschätzt."
+    },
+    {
+      "id": "pm-06-04",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Erklären Sie die Kopfstandtechnik an einem Beispiel.",
+      "loesung": "Bei der Kopfstandtechnik fragt das Team zunächst umgekehrt, wie ein Ziel sicher verhindert oder ein Problem verschlimmert werden könnte. Für pünktliche Produkteinführung etwa: „Was müssten wir tun, damit die Einführung scheitert?“; anschließend werden die genannten Ursachen in Gegenmaßnahmen umgekehrt.",
+      "erklaerung": "Die Umkehrung lockert Denkmuster und macht Risiken sichtbar, die in einer direkten Ideensuche übersehen werden. Die resultierenden Ideen sind anschließend zu prüfen und zu priorisieren."
+    },
+    {
+      "id": "pm-06-05",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Nennen Sie drei Schätzmethoden.",
+      "loesung": "Drei Schätzmethoden sind Expertenschätzung, analoge Schätzung und parametrische Schätzung.",
+      "erklaerung": "Analoge Schätzung überträgt Erfahrungen aus vergleichbaren Vorhaben; parametrische nutzt Kennzahlen und Rechenmodelle. Weitere Verfahren sind Delphi und Drei-Punkt-Schätzung."
+    },
+    {
+      "id": "pm-06-06",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Erklären Sie SMART.",
+      "loesung": "SMART steht für spezifisch, messbar, attraktiv/akzeptiert, realistisch und terminiert.",
+      "erklaerung": "Die Buchstaben werden je nach Quelle leicht unterschiedlich ausgeschrieben, etwa „achievable“ oder „relevant“. Der Zweck ist, Ziele eindeutig prüfbar und erreichbar zu formulieren."
+    },
+    {
+      "id": "pm-06-07",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Erklären Sie SWOT.",
+      "loesung": "SWOT analysiert interne Stärken (Strengths) und Schwächen (Weaknesses) sowie externe Chancen (Opportunities) und Bedrohungen (Threats).",
+      "erklaerung": "Die Gegenüberstellung unterstützt Strategie- und Projektentscheidungen, ist aber zunächst eine strukturierte Einschätzung und sollte mit Fakten und Maßnahmen hinterlegt werden."
+    },
+    {
+      "id": "pm-06-08",
+      "kategorie": "Schätz- und Bewertungsmethoden",
+      "frage": "Welche Analyse bewertet Alternativen bei Entscheidungen?",
+      "loesung": "Eine Nutzwertanalyse (Mehrkriterienanalyse) bewertet Alternativen anhand definierter Kriterien, Gewichtungen und Bewertungen; die gewichteten Teilwerte werden zu einem Vergleichswert zusammengeführt.",
+      "erklaerung": "Sie macht qualitative Kriterien und Zielkonflikte transparent. Kriterien, Gewichtungen und Bewertungen sollten nachvollziehbar begründet werden; das Ergebnis ist keine objektive Wahrheit."
+    },
+    {
+      "id": "pm-07-01",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Beschreiben Sie drei Fortschrittsgradmessmethoden.",
+      "loesung": "Drei Verfahren sind 0/100 (Wert erst bei Abschluss), 50/50 (Teilwert bei Beginn, Rest bei Abschluss) und gewichtete Meilensteine (Teilwerte nach definierten Zwischenergebnissen).",
+      "erklaerung": "Diese Verfahren ordnen dem erreichten Fortschritt einen Earned Value bzw. Fertigstellungsgrad zu. Die Methode muss zur Art des Arbeitspakets passen und vorab festgelegt sein."
+    },
+    {
+      "id": "pm-07-02",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Welche Analyse bewertet den Fertigstellungswert?",
+      "loesung": "Die Earned-Value-Analyse (Fertigstellungswertanalyse) vergleicht geplanten Wert, erarbeiteten Wert und Ist-Kosten, um Termin- und Kostenentwicklung integriert zu bewerten.",
+      "erklaerung": "Typische Größen sind Planned Value (PV), Earned Value (EV) und Actual Cost (AC). Kennzahlen wie SPI = EV/PV und CPI = EV/AC zeigen Abweichungen, müssen aber im Kontext interpretiert werden."
+    },
+    {
+      "id": "pm-07-03",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Nennen Sie eine grafische Methode für Terminabweichungen.",
+      "loesung": "Ein Balkenplan/Gantt-Diagramm mit Soll- und Ist-Terminen bzw. Fortschrittsbalken zeigt Terminabweichungen grafisch.",
+      "erklaerung": "Die Darstellung macht Verschiebungen und überfällige Vorgänge sichtbar. Abhängigkeiten und kritischer Pfad sollten ergänzend geprüft werden."
+    },
+    {
+      "id": "pm-07-04",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Nennen Sie ein Beispiel für einen zeitorientierten Bericht.",
+      "loesung": "Beispiel: ein Wochenbericht mit Zeitachse und Meilenstein-/Terminstatus für die nächsten vier Wochen.",
+      "erklaerung": "Ein zeitorientierter Bericht ordnet Statusinformationen nach Zeitpunkten oder Berichtsperioden. Andere Beispiele sind ein Meilensteintrenddiagramm oder ein Termintrendbericht."
+    },
+    {
+      "id": "pm-07-05",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Welche Inhalte hat ein Statusbericht (inhaltlich/organisatorisch/kaufmännisch) für „Elektroinstallation Bad“?",
+      "loesung": "Inhaltlich: Umfang und Ergebnis der Elektroinstallation, ausgeführte Arbeiten, Qualität/Prüfprotokolle, Mängel und Restarbeiten. Organisatorisch: Verantwortliche, beteiligte Gewerke, Schnittstellen, Abnahme und nächste Termine. Kaufmännisch: Budget, beauftragte und angefallene Kosten, Prognose/Abweichung sowie Änderungsaufträge.",
+      "erklaerung": "Der konkrete Status muss Soll-Ist-Vergleich, Risiken/Probleme und erforderliche Entscheidungen einschließen. Beim Bad sind etwa Beleuchtung, Steckdosen, Schutzmaßnahmen und Prüf-/Abnahmenachweise nur gemäß Planung und geltenden Anforderungen zu berichten."
+    },
+    {
+      "id": "pm-07-06",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Wozu dient eine Kostensummenlinie bei der Hausfinanzierung?",
+      "loesung": "Eine Kostensummenlinie stellt kumulierte geplante oder tatsächliche Ausgaben über die Zeit dar. Bei der Hausfinanzierung hilft sie, den erwarteten Mittelabfluss mit Eigenkapital, Darlehensabrufen und verfügbaren Zahlungsmitteln abzugleichen.",
+      "erklaerung": "Dadurch werden Finanzierungslücken und Spitzen im Liquiditätsbedarf früh erkennbar. Sie ist eine Planungshilfe, keine Zusage über tatsächliche Baukosten."
+    },
+    {
+      "id": "pm-07-07",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Welchen Nutzen hat eine Kostenübersicht im Hausbau?",
+      "loesung": "Eine Kostenübersicht bündelt Budget, bisherige Ausgaben, Verpflichtungen, Restkosten und Prognose. Im Hausbau unterstützt sie Kostenkontrolle, Vergleich von Angeboten, Priorisierung und rechtzeitige Entscheidungen bei Abweichungen.",
+      "erklaerung": "Eine laufend aktualisierte Sicht verhindert, dass einzelne Rechnungen isoliert betrachtet werden. Risiken wie Nachträge und Reserven sollten ebenfalls berücksichtigt werden."
+    },
+    {
+      "id": "pm-07-08",
+      "kategorie": "Projektsteuerung und -controlling",
+      "frage": "Wie unterstützt Finance/Controlling den Projektleiter?",
+      "loesung": "Finance/Controlling unterstützt mit Budgetierung, Kosten- und Liquiditätsplanung, Soll-Ist-Analysen, Prognosen, Kennzahlen und Berichten. Es weist auf Abweichungen hin, berät zu Gegenmaßnahmen und unterstützt die Einhaltung von Finanzierungs- und Freigabeprozessen.",
+      "erklaerung": "Die Verantwortung für Projektentscheidungen bleibt bei der Projektleitung und den zuständigen Governance-Rollen. Aussagekräftige Controllingdaten setzen transparente und zeitnahe Erfassung voraus."
+    },
+    {
+      "id": "pm-08-01",
+      "kategorie": "Agile Methoden",
+      "frage": "Was ist ein Kanban Board?",
+      "loesung": "Ein Kanban Board visualisiert den Arbeitsfluss als Karten auf Spalten, die Arbeitsschritte wie „Zu erledigen“, „In Arbeit“ und „Erledigt“ darstellen.",
+      "erklaerung": "Die Spalten bilden den konkreten Prozess des Teams ab. Karten repräsentieren Arbeitselemente und können Verantwortliche, Priorität oder Blockaden ausweisen."
+    },
+    {
+      "id": "pm-08-02",
+      "kategorie": "Agile Methoden",
+      "frage": "Welchen Nutzen bietet ein Kanban Board?",
+      "loesung": "Es schafft Transparenz über Arbeit, Fortschritt und Blockaden, begrenzt parallele Arbeit (WIP) und hilft, Engpässe sowie Durchlaufzeiten zu verbessern.",
+      "erklaerung": "Das Board unterstützt ein gemeinsames Arbeitsverständnis und kontinuierliche Steuerung. Sein Nutzen entsteht erst durch regelmäßige Pflege und tatsächliche Prozessverbesserung."
+    },
+    {
+      "id": "pm-08-03",
+      "kategorie": "Agile Methoden",
+      "frage": "Was entspricht der Scrum‑Retrospektive im klassischen PM?",
+      "loesung": "Am ehesten entspricht ihr ein regelmäßiger Lessons-Learned- bzw. Retrospektiven-Workshop zur Prozess- und Teamverbesserung.",
+      "erklaerung": "Beide Formate reflektieren Zusammenarbeit und Arbeitsweise und leiten Verbesserungen ab. Eine Scrum-Retrospektive ist jedoch ein konkretes Scrum-Event; klassische PM hat kein zwingend identisches, standardisiertes Ereignis."
+    },
+    {
+      "id": "pm-08-04",
+      "kategorie": "Agile Methoden",
+      "frage": "Wie priorisiert Kanban bei Engpässen?",
+      "loesung": "Kanban priorisiert über explizite Regeln und die Reihenfolge der Arbeit im Eingang/Backlog; bei Engpässen werden verfügbare Kapazitäten auf das höchstpriorisierte zulässige Element gerichtet, WIP-Limits beachtet und Blockaden aktiv beseitigt.",
+      "erklaerung": "Kanban legt kein universelles Priorisierungsverfahren fest. Klassen von Service, Dringlichkeit und Teamregeln können berücksichtigt werden; wichtig ist, nicht mehr Arbeit zu starten als die Kapazität zulässt."
+    },
+    {
+      "id": "pm-09-01",
+      "kategorie": "Projektdokumentation",
+      "frage": "Nennen Sie drei fachliche Kapitel eines Projekthandbuchs.",
+      "loesung": "Drei fachliche Kapitel können sein: Projektziele und Anforderungen, Projektumfang/Lieferobjekte sowie Termin- und Meilensteinplanung.",
+      "erklaerung": "Ein Projekthandbuch beschreibt außerdem typischerweise Organisation und Rollen, Kommunikation, Risiken, Qualität, Änderungen und Dokumentenmanagement. Die Auswahl richtet sich nach Größe und Bedarf."
+    },
+    {
+      "id": "pm-09-02",
+      "kategorie": "Projektdokumentation",
+      "frage": "Was ist ein Projektlogbuch und wozu dient es?",
+      "loesung": "Ein Projektlogbuch ist eine chronologische Aufzeichnung wichtiger Ereignisse, Entscheidungen, Probleme und Maßnahmen im Projekt. Es dient als nachvollziehbare Verlaufshistorie, unterstützt Steuerung, Übergaben und spätere Lessons Learned.",
+      "erklaerung": "Ein Logbuch ergänzt formale Protokolle und Pläne, ersetzt diese aber nicht. Einträge sollten Datum, Kontext und Zuständigkeit enthalten und angemessen zugänglich sein."
+    },
+    {
+      "id": "pm-09-03",
+      "kategorie": "Projektdokumentation",
+      "frage": "Wozu dient eine Dokumentenbedarfsmatrix? Beispiel.",
+      "loesung": "Eine Dokumentenbedarfsmatrix ordnet benötigte Dokumente oder Informationen den Verantwortlichen, Empfängern, Zeitpunkten und Formaten zu. Beispiel: Der Bauleiter erstellt wöchentlich den Baufortschrittsbericht für Projektleitung und Auftraggeber.",
+      "erklaerung": "Sie klärt, wer welche Information erzeugt, prüft, freigibt und erhält. Das verhindert fehlende Nachweise und doppelte Berichterstattung."
+    },
+    {
+      "id": "pm-09-04",
+      "kategorie": "Projektdokumentation",
+      "frage": "Welche Aufgaben hat ein DMS?",
+      "loesung": "Ein Dokumentenmanagementsystem (DMS) speichert und organisiert Dokumente, steuert Zugriffsrechte und Versionen, unterstützt Suche, Freigabe- und Prüfabläufe sowie Archivierung und Nachvollziehbarkeit.",
+      "erklaerung": "Die konkreten Funktionen variieren nach System. Im Projekt sind konsistente Ablage, Metadaten und Berechtigungen wichtig, damit gültige Informationen gefunden und geschützt werden."
+    },
+    {
+      "id": "pm-09-05",
+      "kategorie": "Projektdokumentation",
+      "frage": "Warum ist Dokumentversionierung wichtig?",
+      "loesung": "Versionierung zeigt, welche Fassung aktuell ist und welche Änderungen wann und durch wen erfolgten. Sie verhindert Arbeit auf veralteten Dokumenten und ermöglicht Rückverfolgung, Vergleich und Wiederherstellung früherer Stände.",
+      "erklaerung": "Besonders bei freigegebenen Anforderungen, Plänen und Verträgen ist die eindeutige Kennzeichnung wesentlich. Versionierung sollte mit Freigabestatus und Änderungsprozess abgestimmt sein."
+    },
+    {
+      "id": "pm-09-06",
+      "kategorie": "Projektdokumentation",
+      "frage": "Nennen Sie drei Informationsquellen im Projekt „Integration neue Produktionsmaschine“.",
+      "loesung": "Drei Informationsquellen sind Herstellerunterlagen zur Maschine (Spezifikationen und Schnittstellen), Bestands-/Prozessdaten der Produktionslinie sowie Gespräche/Workshops mit Produktion, Instandhaltung und IT als betroffenen Fachbereichen.",
+      "erklaerung": "Weitere Quellen können Sicherheits- und Qualitätsanforderungen, Lieferanteninformationen, Anlagenpläne und frühere Projektberichte sein. Informationen sollten auf Aktualität und Verlässlichkeit geprüft werden."
+    },
+    {
+      "id": "pm-10-01",
+      "kategorie": "Projektorganisation und -rollen",
+      "frage": "Wo steht der Projektleiter in der RACI‑Matrix?",
+      "loesung": "Der Projektleiter erhält in RACI typischerweise A (Accountable/verantwortlich rechenschaftspflichtig) für die Gesamtverantwortung und/oder R (Responsible/ausführend) für konkrete Aufgaben; die Zuordnung hängt von der jeweiligen Aufgabe und Governance ab.",
+      "erklaerung": "RACI ordnet Verantwortlichkeiten pro Aktivität zu: Responsible führt aus, Accountable trägt die Endverantwortung, Consulted wird konsultiert, Informed wird informiert. Üblicherweise gibt es je Aufgabe genau eine A-Rolle; nicht pauschal für alle Zeilen dieselbe Zuordnung."
+    },
+    {
+      "id": "pm-10-02",
+      "kategorie": "Projektorganisation und -rollen",
+      "frage": "Was ist beim Projektdesign zu berücksichtigen?",
+      "loesung": "Beim Projektdesign sind Ziele und Nutzen, Umfang/Lieferobjekte, Umfeld und Stakeholder, Komplexität und Risiken, Vorgehensmodell, Rollen/Governance, Ressourcen, Termine, Kosten, Qualität und Schnittstellen zu berücksichtigen.",
+      "erklaerung": "Das Design ist kontextabhängig: Vorgehen und Steuerung müssen zum Projekt passen. Annahmen und Rahmenbedingungen sollten sichtbar gemacht und bei Veränderungen überprüft werden."
+    },
+    {
+      "id": "pm-10-03",
+      "kategorie": "Projektorganisation und -rollen",
+      "frage": "Wie gehen Sie mit fehlenden Teamkompetenzen um?",
+      "loesung": "Zunächst Kompetenzbedarf und vorhandene Fähigkeiten abgleichen, dann Lücken gezielt schließen: geeignete Weiterbildung oder Coaching, Wissenstransfer, zusätzliche qualifizierte Mitarbeitende bzw. externe Expertise oder angepasste Aufgabenverteilung. Wirkung und Restrisiken anschließend prüfen.",
+      "erklaerung": "Die Maßnahme richtet sich nach Dringlichkeit, Kritikalität und Verfügbarkeit. Sicherheits- oder Zulassungsaufgaben dürfen nur entsprechend qualifiziert besetzt werden."
+    },
+    {
+      "id": "pm-10-04",
+      "kategorie": "Projektorganisation und -rollen",
+      "frage": "Nennen Sie fünf Aspekte einer Projektstart-Veranstaltung.",
+      "loesung": "Fünf Aspekte: Projektauftrag und Ziele klären; Team und Rollen vorstellen; Umfang, Vorgehen und Meilensteine abstimmen; Kommunikations- und Entscheidungsregeln vereinbaren; Risiken, offene Fragen und nächste Schritte mit Verantwortlichen festhalten.",
+      "erklaerung": "Eine Startveranstaltung schafft gemeinsames Verständnis und Teambeziehungen. Je nach Kontext gehören auch Stakeholder, Erfolgskriterien, Arbeitsweisen und Erwartungen dazu."
+    },
+    {
+      "id": "pm-11-01",
+      "kategorie": "Projektevaluierung und -abschluss",
+      "frage": "Wie kann man ein Projekt evaluieren?",
+      "loesung": "Ein Projekt lässt sich anhand vorab vereinbarter Erfolgskriterien evaluieren: Ergebnisse und Zielerreichung, Termine/Kosten/Qualität, Nutzen und Wirkung, Stakeholderzufriedenheit sowie Vorgehensweise und Zusammenarbeit. Methoden sind Kennzahlenvergleich, Dokumentenprüfung, Interviews, Befragungen und Lessons-Learned-Workshops.",
+      "erklaerung": "Evaluation kann während des Projekts, zum Abschluss oder nach einer Wirkungsfrist erfolgen. Ergebnisse sollten gegen Ausgangslage und Projektauftrag bewertet und nachvollziehbar dokumentiert werden."
+    },
+    {
+      "id": "pm-11-02",
+      "kategorie": "Projektevaluierung und -abschluss",
+      "frage": "Nennen Sie zwei Evaluationsfragestellungen.",
+      "loesung": "Zwei mögliche Fragen: „Wurden die vereinbarten Lieferobjekte in der geforderten Qualität erreicht?“ und „Hat das Projekt den erwarteten Nutzen für die Zielgruppe bzw. Organisation erzielt?“",
+      "erklaerung": "Eine Frage kann sich auf unmittelbare Projektergebnisse, die andere auf längerfristige Wirkung beziehen. Der Bewertungszeitpunkt beeinflusst, welche Aussagen belastbar sind."
+    },
+    {
+      "id": "pm-11-03",
+      "kategorie": "Projektevaluierung und -abschluss",
+      "frage": "In welchem Szenario werden qualitative Nutzen, Wirtschaftsziele und Empfehlung dokumentiert?",
+      "loesung": "Annahme: Gemeint ist ein projektbezogener Nutzen- bzw. Wirtschaftlichkeitsabschlussbericht, typischerweise nach Umsetzung oder Nutzenreview. Darin werden auch nichtfinanzielle qualitative Nutzen, erreichte Wirtschaftsziele und eine Empfehlung für Fortführung, Skalierung oder Folgeentscheidungen dokumentiert.",
+      "erklaerung": "„In welchem Szenario“ ist ohne weitere Kontextangabe mehrdeutig; die Frage könnte auf ein bestimmtes Berichtsszenario aus dem Lernmaterial zielen. Hier wird sie als Nutzenrealisierungs-/Projektabschlussbewertung interpretiert, nicht als gesetzlich festgelegte Berichtsform."
+    },
+    {
+      "id": "pm-11-04",
+      "kategorie": "Projektevaluierung und -abschluss",
+      "frage": "Was sind Abnahmekriterien und wie werden sie geprüft?",
+      "loesung": "Abnahmekriterien sind vorher festgelegte, messbare Anforderungen, die ein Lieferobjekt erfüllen muss, damit es als angenommen gilt. Sie werden durch vereinbarte Prüfungen wie Inspektion, Test, Dokumentenprüfung oder Vorführung nachgewiesen und durch die zuständige abnehmende Stelle bewertet.",
+      "erklaerung": "Ergebnisse, Toleranzen, Prüfverfahren und Verantwortlichkeiten sollten vor der Abnahme klar sein. Abweichungen werden als Mängel oder offene Punkte dokumentiert und gemäß Vereinbarung behandelt."
+    },
+    {
+      "id": "pm-11-05",
+      "kategorie": "Projektevaluierung und -abschluss",
+      "frage": "Wie wird ein zeitorientierter Abschlussbericht aufgebaut?",
+      "loesung": "Ein zeitorientierter Abschlussbericht gliedert sich chronologisch nach Projektphasen oder Berichtsperioden: Ausgangsplan und wichtige Meilensteine, tatsächlicher Verlauf und Abweichungen, wesentliche Ereignisse/Entscheidungen, Abschluss- und Übergabetermine sowie Lessons Learned.",
+      "erklaerung": "Die Zeitdarstellung sollte Soll und Ist gegenüberstellen und Ursachen wichtiger Abweichungen erklären. Ergänzend gehören Ergebnisstatus, offene Punkte und Empfehlungen hinein, auch wenn sie nicht rein zeitbezogen sind."
+    },
+    {
+      "id": "pm-12-01",
+      "kategorie": "Änderungsmanagement",
+      "frage": "Nennen Sie drei Auslöser für Änderungen in Projekten.",
+      "loesung": "Drei Auslöser sind neue oder geänderte Kunden-/Stakeholderanforderungen, technische oder organisatorische Erkenntnisse bzw. Probleme sowie externe Änderungen wie Gesetze, Marktbedingungen oder Lieferantenausfälle.",
+      "erklaerung": "Jeder Änderungsantrag sollte auf Auswirkungen für Umfang, Termine, Kosten, Qualität, Risiken und Nutzen geprüft werden. Änderungen werden kontrolliert entschieden und nach Genehmigung in den maßgeblichen Plänen und Baselines nachgeführt."
+    }
+  ]
+}

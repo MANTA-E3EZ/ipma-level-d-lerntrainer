@@ -4,7 +4,7 @@ Eigenständige Python-/Tkinter-App, offline nutzbar. Die Fragenbank aus `index.h
 
 ## PM-Prüfungsfragen-Katalog
 
-Die zusätzliche Datei `pm_katalog.py` enthält den eigenständigen Katalog, nicht die HTML-Fragenbank. Die App-Auswahl bietet eine Prüfung mit allen 81 Fragen oder mit 60 zufälligen Fragen und das Üben einer Kategorie. Antworten werden nicht gewertet und es werden keine Musterlösungen erfunden; Notiz und Selbsteinschätzung bleiben lokal in `pm_progress.json`. Keine PM-Frage wird einer bestehenden Lern- oder Prüfungsrunde beigemischt.
+Die zusätzliche Datei `pm_katalog.py` lädt den eigenständigen Katalog ausschließlich aus `pm_loesungen.json`, nicht aus der HTML-Fragenbank. Die JSON-Datei ist die maßgebliche Quelle für IDs, Kategorien, Fragen, Musterlösungen und Erklärungen. Die App-Auswahl bietet eine Prüfung mit allen 81 Fragen oder mit 60 zufälligen Fragen und das Üben einer Kategorie. Antworten werden nicht gewertet; Notiz und Selbsteinschätzung bleiben lokal in `pm_progress.json`. Keine PM-Frage wird einer bestehenden Lern- oder Prüfungsrunde beigemischt.
 
 ## Funktionen
 
@@ -13,7 +13,7 @@ Die zusätzliche Datei `pm_katalog.py` enthält den eigenständigen Katalog, nic
 - Bei jeder Multiple-Choice-Frage wird auffällig angezeigt, wie viele Antworten auszuwählen sind; offene Fragen haben kein Badge
 - Prüfungssimulation: 60 Fragen, 90 Minuten, Bestehensgrenze 55 %
 - Separater PM-Prüfungsfragen-Katalog: 81 offene Fragen in 12 Kategorien; Prüfung mit allen 81 oder 60 zufällig, alternativ Kategorie-Übung
-- Im PM-Katalog gibt es keine Musterlösungen: pro Frage Selbsteinschätzung (wusste ich / teilweise / nicht gewusst) und Freitextnotiz; eigener Speicher `~/.ipma_trainer/pm_progress.json` getrennt vom Fortschritt der Hauptbank
+- Im PM-Katalog blendet der Button „Musterlösung anzeigen“ je Frage Lösung und Erklärung direkt in einem dunklen, scrollbar angelegten Panel im Programmfenster ein; erneutes Anklicken blendet es aus. Beim Wechsel zur nächsten/vorherigen Frage wird das Panel mit der neuen Frage zurückgesetzt. Selbsteinschätzung (wusste ich / teilweise / nicht gewusst) und Freitextnotiz bleiben erhalten; eigener Speicher `~/.ipma_trainer/pm_progress.json` getrennt vom Fortschritt der Hauptbank
 - Schwachstellen-Übungen sind auf maximal 60 Fragen begrenzt
 - Nach einem Durchlauf kann eine neue 60-Fragen-Runde gestartet werden
 - Persistente Schwachstellenhistorie und Sitzungsverlauf (JSON unter `~/.ipma_trainer/progress.json`)
@@ -37,7 +37,7 @@ Python 3.10+ inklusive Tkinter; `python main.py`. Keine Python-Pakete zur Laufze
 
 ## Windows-EXE
 
-`build.bat` installiert PyInstaller, bindet `pm_katalog.py` als versteckten Import sowie `index.html` ein und erstellt `dist\IPMA_Level_D_Lerntrainer.exe` (onefile/windowed, HTML-Fragenbank beigelegt). Windows-Build benötigt Windows und gegebenenfalls Internetzugang für PyInstaller.
+`build.bat` installiert PyInstaller, bindet `pm_katalog.py` als versteckten Import sowie `index.html` und `pm_loesungen.json` ein und erstellt `dist\IPMA_Level_D_Lerntrainer\IPMA_Level_D_Lerntrainer.exe` (onedir/windowed, HTML-Fragenbank und PM-Lösungskatalog beigelegt). Windows-Build benötigt Windows und gegebenenfalls Internetzugang für PyInstaller.
 
 ## Quelle und Bewertung
 

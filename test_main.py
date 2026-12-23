@@ -179,7 +179,133 @@ class PMCatalogTests(unittest.TestCase):
         self.assertEqual(len(set(texts)),81)
         self.assertEqual(len({q['id'] for q in pm_katalog.QUESTIONS}),81)
         self.assertEqual({q['category'] for q in pm_katalog.QUESTIONS},set(pm_katalog.CATEGORIES))
-        self.assertTrue(all('answer' not in q and 'correct_answers' not in q for q in pm_katalog.QUESTIONS))
+        self.assertTrue(all(q.get('loesung') and q.get('erklaerung') for q in pm_katalog.QUESTIONS))
+
+
+    def test_pm_json_is_single_source_and_matches_original(self):
+        import json, pm_katalog
+        from collections import Counter
+        data=json.loads((Path(pm_katalog.__file__).parent/'pm_loesungen.json').read_text(encoding='utf-8'))
+        self.assertEqual(data['anzahl'],81)
+        self.assertEqual(len(pm_katalog.QUESTIONS),81)
+        self.assertEqual(len(pm_katalog.CATEGORIES),12)
+        self.assertEqual(len({q['id'] for q in pm_katalog.QUESTIONS}),81)
+        self.assertEqual(Counter(q['category'] for q in pm_katalog.QUESTIONS),Counter({k:len(v) for k,v in pm_katalog.CATEGORIES.items()}))
+        for actual, source in zip(pm_katalog.QUESTIONS,data['fragen']):
+            self.assertEqual((actual['id'],actual['category'],actual['question'],actual['loesung'],actual['erklaerung']),
+                             (source['id'],source['kategorie'],source['frage'],source['loesung'],source['erklaerung']))
+            self.assertTrue(actual['loesung'].strip()); self.assertTrue(actual['erklaerung'].strip())
+        source_lines=Path('/mnt/user-data/uploads/Prüfungsfragen.txt').read_text(encoding='utf-8').splitlines()[1:]
+        categories=set(pm_katalog.CATEGORIES)
+        original=[]; category=None
+        for line in source_lines:
+            if not line: continue
+            if line in categories: category=line
+            else: original.append((category,line))
+        self.assertEqual([(q['category'],q['question']) for q in pm_katalog.QUESTIONS],original)
+
+    def test_pm_json_load_errors_and_frozen_resource(self):
+        import pm_katalog
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            missing=Path(tmp)/'missing.json'
+            with self.assertRaisesRegex(pm_katalog.PMKatalogFehler,'konnte nicht geladen werden'):
+                pm_katalog.load_catalog(path=missing)
+            corrupt=Path(tmp)/'pm_loesungen.json'; corrupt.write_text('{ kaputt',encoding='utf-8')
+            with self.assertRaisesRegex(pm_katalog.PMKatalogFehler,'konnte nicht geladen werden'):
+                pm_katalog.load_catalog(path=corrupt)
+            with patch.object(pm_katalog.sys,'_MEIPASS',tmp,create=True), patch.object(pm_katalog.sys,'frozen',True,create=True):
+                # Copy only fixture data into the simulated PyInstaller resource directory.
+                source=Path(pm_katalog.__file__).parent/'pm_loesungen.json'
+                corrupt.write_bytes(source.read_bytes())
+                cats, questions=pm_katalog.load_catalog(resource_path=main.resource_path)
+                self.assertEqual((len(cats),len(questions)),(12,81))
+                self.assertEqual(pm_katalog.DATA_PATH,Path(tmp)/'pm_loesungen.json')
+
+    def test_pm_run_screen_builds_solution_button_headlessly(self):
+        import pm_katalog
+        class Widget:
+            made=[]
+            def __init__(self,parent=None,**kw):
+                self.parent=parent; self.kw=kw; self.text=kw.get('text',''); self.children=[]
+                Widget.made.append(self)
+                if hasattr(parent,'children'): parent.children.append(self)
+            def pack(self,*a,**k): self.managed=True; return self
+            def pack_forget(self): self.managed=False
+            def winfo_manager(self): return "pack" if getattr(self,"managed",False) else ""
+            def configure(self,**kw): self.kw.update(kw)
+            config=configure
+            def insert(self,*a,**k): self.inserted=(a,k)
+            def delete(self,*a,**k): self.deleted=(a,k)
+            def yview(self,*a,**k): pass
+            def set(self,*a,**k): pass
+        class Var:
+            def __init__(self,value=''): self.value=value
+            def get(self): return self.value
+        class FakeTk:
+            Frame=Label=Text=Widget
+            StringVar=Var
+        class FakeTtk:
+            Frame=Label=Button=Radiobutton=Widget
+            class Scrollbar(Widget): pass
+        oldtk,oldttk=main.tk,main.ttk
+        try:
+            Widget.made=[]; main.tk=FakeTk; main.ttk=FakeTtk
+            h=main.Trainer.__new__(main.Trainer); h.content=Widget(); h.pm_ids=[0]; h.pm_pos=0; h.pm_mode='exam'
+            h.pm_responses={pm_katalog.QUESTIONS[0]['id']:{'note':'gespeicherte Notiz','assessment':'partial'}}
+            h.clear=lambda:None
+            main.Trainer.pm_run_screen(h)
+            btn=next(w for w in Widget.made if w.kw.get('text')=='Musterlösung anzeigen')
+            self.assertTrue(callable(btn.kw['command']))
+            self.assertTrue(any(w.kw.get('text')=='Deine Notiz / Antwort:' for w in Widget.made))
+            self.assertTrue(any(w.kw.get('text')=='Wusste ich' for w in Widget.made))
+            self.assertFalse(h.pm_solution_panel.winfo_manager())
+            btn.kw['command']()
+            self.assertEqual(btn.kw['text'],'Musterlösung verbergen')
+            self.assertTrue(h.pm_solution_panel.winfo_manager())
+            shown=h.pm_solution_text.inserted[0][1]
+            self.assertIn(pm_katalog.QUESTIONS[0]['loesung'],shown)
+            self.assertIn(pm_katalog.QUESTIONS[0]['erklaerung'],shown)
+            btn.kw['command']()
+            self.assertEqual(btn.kw['text'],'Musterlösung anzeigen')
+            self.assertFalse(h.pm_solution_panel.winfo_manager())
+            h.pm_ids=[0,1]; h.pm_pos=1
+            main.Trainer.pm_run_screen(h)
+            self.assertFalse(h.pm_solution_panel.winfo_manager())
+            self.assertEqual(h.pm_solution_button.kw['text'],'Musterlösung anzeigen')
+            h.pm_solution_button.kw['command']()
+            self.assertIn(pm_katalog.QUESTIONS[1]['loesung'],h.pm_solution_text.inserted[0][1])
+        finally: main.tk,main.ttk=oldtk,oldttk
+
+    def test_pm_solution_handler_has_no_messagebox_call(self):
+        tree=ast.parse(Path(main.__file__).read_text(encoding="utf-8"))
+        trainer=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="Trainer")
+        method=next(n for n in trainer.body if isinstance(n,ast.FunctionDef) and n.name=="pm_show_solution")
+        calls=[n for n in ast.walk(method) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=="messagebox"]
+        self.assertEqual(calls,[])
+
+    def test_pm_solution_handler_toggles_inline_without_touching_progress(self):
+        class Widget:
+            def __init__(self): self.managed=False; self.options={}; self.content=""
+            def winfo_manager(self): return "pack" if self.managed else ""
+            def pack(self,**kwargs): self.managed=True
+            def pack_forget(self): self.managed=False
+            def configure(self,**kwargs): self.options.update(kwargs)
+            def delete(self,*args): self.content=""
+            def insert(self,*args): self.content=args[1]
+        q=__import__('pm_katalog').QUESTIONS[0]
+        h=main.Trainer.__new__(main.Trainer)
+        h.pm_solution_panel=Widget(); h.pm_solution_button=Widget(); h.pm_solution_text=Widget()
+        h.pm_responses={q['id']:{'note':'Meine Notiz','assessment':'partial'}}
+        main.Trainer.pm_show_solution(h,q)
+        self.assertTrue(h.pm_solution_panel.managed)
+        self.assertEqual(h.pm_solution_button.options['text'],'Musterlösung verbergen')
+        self.assertIn(q['loesung'],h.pm_solution_text.content)
+        self.assertIn(q['erklaerung'],h.pm_solution_text.content)
+        main.Trainer.pm_show_solution(h,q)
+        self.assertFalse(h.pm_solution_panel.managed)
+        self.assertEqual(h.pm_solution_button.options['text'],'Musterlösung anzeigen')
+        self.assertEqual(h.pm_responses[q['id']],{'note':'Meine Notiz','assessment':'partial'})
 
     def test_pm_catalog_separate_and_progress_file(self):
         import pm_katalog
@@ -212,3 +338,36 @@ class PMCatalogTests(unittest.TestCase):
         self.assertTrue(set(h.pm_ids)<=set(range(81)))
 
 if __name__=="__main__": unittest.main()
+
+class FrozenStartupTests(unittest.TestCase):
+    def test_resource_path_uses_meipass_when_frozen(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(main.sys, "_MEIPASS", tmp, create=True), patch.object(main.sys, "frozen", True, create=True):
+                self.assertEqual(main.resource_path("index.html"), Path(tmp) / "index.html")
+                self.assertEqual(main.resource_path("pm_katalog.py"), Path(tmp) / "pm_katalog.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "trainer.exe"
+            with patch.object(main.sys, "_MEIPASS", None, create=True), patch.object(main.sys, "frozen", True, create=True), patch.object(main.sys, "executable", str(executable)):
+                self.assertEqual(main.resource_path("index.html"), Path(tmp) / "index.html")
+
+    def test_startup_failure_with_stdout_none_is_logged_and_shown(self):
+        import os
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            shown = []
+            class FakeTk:
+                @staticmethod
+                def Tk():
+                    raise RuntimeError("simulierter Tk-Startfehler")
+            class FakeMessages:
+                @staticmethod
+                def showerror(title, text): shown.append((title, text))
+            with patch.dict(os.environ, {"HOME": tmp}), patch.object(main, "tk", FakeTk), \
+                 patch.object(main, "messagebox", FakeMessages), patch.object(main.sys, "stdout", None):
+                main.main()
+            logfile = Path(tmp) / ".ipma_trainer" / "error.log"
+            self.assertTrue(logfile.exists())
+            self.assertIn("simulierter Tk-Startfehler", logfile.read_text(encoding="utf-8"))
+            self.assertTrue(shown)
+            self.assertIn(str(logfile), shown[0][1])

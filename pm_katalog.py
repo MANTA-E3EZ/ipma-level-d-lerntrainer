@@ -1,115 +1,57 @@
-"""Separater Katalog offener Projektmanagement-Prüfungsfragen (ohne Musterlösungen)."""
+"""Separater PM-Prüfungsfragen-Katalog, vollständig aus pm_loesungen.json geladen."""
+from collections import OrderedDict
+import json
+from pathlib import Path
+import sys
 
-CATEGORIES = {
-    "Projektgrundlagen und -methoden": [
-        "Beschreiben Sie sequenzielle Projektphasen.",
-        "Nennen Sie drei agile Vorgehensweisen.",
-        "Welche Merkmale hat ein agiles Projektportfolio?",
-        "Welche Projektorganisationsformen kennen Sie?",
-        "Warum gilt die Entwicklung eines neuen Flugzeugs als komplex?",
-        "Was unterscheidet agil und sequenziell im Risikoumgang?",
-        "Welche Kriterien definieren Projektkomplexität?",
-    ],
-    "Projektplanung und -strukturierung": [
-        "Was ist ein PSP?",
-        "Nennen Sie drei Strukturelemente des PSP.",
-        "Darf nur eine PSP-Gliederungsart genutzt werden? Begründen.",
-        "Definieren Sie Arbeitspaket-Abnahmekriterien.",
-        "Erklären Sie Timeboxing.",
-        "Was ist Fast-Tracking?",
-        "Was ist Crashing?",
-        "Nennen Sie die vier AOB mit je einem Beispiel.",
-        "Was ist ein Meilenstein im PM?",
-    ],
-    "Ressourcen- und Kapazitätsmanagement": [
-        "Was ist eine engpassorientierte Ressource?",
-        "Erklären Sie engpassorientiertes Ressourcenmanagement.",
-        "Bei welcher Ressourcenart ist Qualifikation erforderlich? Beispiel.",
-        "Wie berechnen Sie Kapazität bei 40% von 40 h/Woche?",
-        "Wie wirkt die Matrix-Projektorganisation auf Kapazitäten?",
-    ],
-    "Risikomanagement": [
-        "Wie wird ein Risikowert berechnet?",
-        "Nennen und erklären Sie Maßnahmenkategorien.",
-        "Erläutern Sie zwei Risikostrategien.",
-        "Wie wenden Sie „verringern\" an? Beispiel.",
-        "Wann akzeptieren Sie ein Risiko? Kriterien.",
-        "Nennen Sie zwei Begriffe für Risiko-Auswirkung.",
-        "Wie bewerten Sie Risiken qualitativ ohne Wahrscheinlichkeiten?",
-        "Geben Sie ein Beispiel für qualitative Bewertung.",
-        "Wie bewerten Sie quantitativ mit EW×TW?",
-        "Aktualisieren Sie eine Risikotabelle nach AP-Abschluss.",
-        "Auto startet jedes 10. Mal nicht: p(nicht starten) bei zwei Versuchen?",
-        "Wie dokumentieren Sie Risiken im Projektverlauf?",
-    ],
-    "Stakeholder- und Kommunikationsmanagement": [
-        "Wie heißt die Stakeholder-Analyse nach Macht/Einfluss?",
-        "Was beschreibt die Strategie des Stakeholdermanagements?",
-        "Benennen Sie drei relevante Stakeholder für eine Überlandstromleitung.",
-        "Nennen Sie die vier Seiten einer Nachricht.",
-        "Definieren Sie verbale und nonverbale Kommunikation mit je einem Beispiel.",
-        "Welche Bedeutung hat ein Kommunikationsplan?",
-        "Nennen Sie die W‑Fragen der Kommunikationsmatrix.",
-        "Nennen Sie drei Kommunikationsgrundsätze für Web-Meetings.",
-        "Nennen Sie zwei Techniken für offene Kommunikation.",
-        "Erklären Sie das Kongruenzprinzip und Folgen von Verstößen.",
-        "Wie unterstützt Kommunikation die Team-Kompetenzentwicklung?",
-        "Welche Informationen gehören in einen Kommunikationsstatus?",
-    ],
-    "Schätz- und Bewertungsmethoden": [
-        "Beschreiben Sie die Delphi-Methode.",
-        "Was ist Expertenschätzung?",
-        "Wofür nutzen Sie Planning Poker?",
-        "Erklären Sie die Kopfstandtechnik an einem Beispiel.",
-        "Nennen Sie drei Schätzmethoden.",
-        "Erklären Sie SMART.",
-        "Erklären Sie SWOT.",
-        "Welche Analyse bewertet Alternativen bei Entscheidungen?",
-    ],
-    "Projektsteuerung und -controlling": [
-        "Beschreiben Sie drei Fortschrittsgradmessmethoden.",
-        "Welche Analyse bewertet den Fertigstellungswert?",
-        "Nennen Sie eine grafische Methode für Terminabweichungen.",
-        "Nennen Sie ein Beispiel für einen zeitorientierten Bericht.",
-        "Welche Inhalte hat ein Statusbericht (inhaltlich/organisatorisch/kaufmännisch) für „Elektroinstallation Bad\"?",
-        "Wozu dient eine Kostensummenlinie bei der Hausfinanzierung?",
-        "Welchen Nutzen hat eine Kostenübersicht im Hausbau?",
-        "Wie unterstützt Finance/Controlling den Projektleiter?",
-    ],
-    "Agile Methoden": [
-        "Was ist ein Kanban Board?",
-        "Welchen Nutzen bietet ein Kanban Board?",
-        "Was entspricht der Scrum‑Retrospektive im klassischen PM?",
-        "Wie priorisiert Kanban bei Engpässen?",
-    ],
-    "Projektdokumentation": [
-        "Nennen Sie drei fachliche Kapitel eines Projekthandbuchs.",
-        "Was ist ein Projektlogbuch und wozu dient es?",
-        "Wozu dient eine Dokumentenbedarfsmatrix? Beispiel.",
-        "Welche Aufgaben hat ein DMS?",
-        "Warum ist Dokumentversionierung wichtig?",
-        "Nennen Sie drei Informationsquellen im Projekt „Integration neue Produktionsmaschine\".",
-    ],
-    "Projektorganisation und -rollen": [
-        "Wo steht der Projektleiter in der RACI-Matrix?",
-        "Was ist beim Projektdesign zu berücksichtigen?",
-        "Wie gehen Sie mit fehlenden Teamkompetenzen um?",
-        "Nennen Sie fünf Aspekte einer Projektstart-Veranstaltung.",
-    ],
-    "Projektevaluierung und -abschluss": [
-        "Wie kann man ein Projekt evaluieren?",
-        "Nennen Sie zwei Evaluationsfragestellungen.",
-        "In welchem Szenario werden qualitative Nutzen, Wirtschaftsziele und Empfehlung dokumentiert?",
-        "Was sind Abnahmekriterien und wie werden sie geprüft?",
-        "Wie wird ein zeitorientierter Abschlussbericht aufgebaut?",
-    ],
-    "Änderungsmanagement": [
-        "Nennen Sie drei Auslöser für Änderungen in Projekten.",
-    ],
-}
 
-QUESTIONS = [
-    {"id": f"pm-{category_index:02d}-{question_index:02d}", "category": category, "question": question}
-    for category_index, (category, texts) in enumerate(CATEGORIES.items(), 1)
-    for question_index, question in enumerate(texts, 1)
-]
+class PMKatalogFehler(RuntimeError):
+    """Verständlicher Fehler beim Lesen oder Validieren des PM-Katalogs."""
+
+
+def _default_resource_path(name):
+    """Fallback auch für PyInstaller-Modi."""
+    base = getattr(sys, "_MEIPASS", None) if getattr(sys, "frozen", False) else None
+    if not base:
+        base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    return Path(base) / name
+
+
+def load_catalog(path=None, resource_path=None):
+    """Lädt JSON und erhält die öffentlichen CATEGORIES/QUESTIONS-Felder."""
+    source = Path(path) if path is not None else Path((resource_path or _default_resource_path)("pm_loesungen.json"))
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+        rows = data["fragen"]
+        if not isinstance(rows, list) or len(rows) != data.get("anzahl"):
+            raise ValueError("ungültige Fragenliste oder abweichende Anzahl")
+        questions, categories, ids = [], OrderedDict(), set()
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError("Frage ist kein Objekt")
+            qid, category = row["id"], row["kategorie"]
+            question, solution, explanation = row["frage"], row["loesung"], row["erklaerung"]
+            if not all(isinstance(x, str) and x.strip() for x in (qid, category, question, solution, explanation)):
+                raise ValueError("id, kategorie, frage, loesung und erklaerung müssen nicht-leere Texte sein")
+            if qid in ids:
+                raise ValueError(f"doppelte Fragen-ID: {qid}")
+            ids.add(qid)
+            categories.setdefault(category, []).append(question)
+            questions.append({"id": qid, "category": category, "question": question,
+                              "loesung": solution, "erklaerung": explanation})
+        if not questions or not categories:
+            raise ValueError("Katalog enthält keine Fragen/Kategorien")
+    except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        raise PMKatalogFehler(f"PM-Fragenkatalog konnte nicht geladen werden ({source}): {exc}") from exc
+    global CATEGORIES, QUESTIONS, DATA_PATH
+    CATEGORIES, QUESTIONS, DATA_PATH, LOAD_ERROR = dict(categories), questions, source, None
+    return CATEGORIES, QUESTIONS
+
+
+CATEGORIES, QUESTIONS, DATA_PATH = {}, [], None
+LOAD_ERROR = None
+try:
+    load_catalog()
+except PMKatalogFehler as exc:
+    # Do not abort module import (especially in a windowed build); main() reports it.
+    LOAD_ERROR = exc

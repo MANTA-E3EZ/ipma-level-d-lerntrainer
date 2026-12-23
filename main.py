@@ -14,11 +14,59 @@ APP_TITLE = "IPMA Level D – Lerntrainer"
 BG, PANEL, PANEL2, FG, MUTED, BLUE, GREEN, RED, LINE = "#1b1e20", "#111213", "#252932", "#f2f3f5", "#a3a8b0", "#83aaff", "#61d6a7", "#ff7777", "#44484d"
 PASS_PERCENT, EXAM_COUNT, EXAM_SECONDS = 55, 60, 90 * 60
 DATA_DIR = Path.home() / ".ipma_trainer"
+_FALLBACK_DATA_DIR = Path(__import__("tempfile").gettempdir()) / "ipma_trainer"
 DEFAULT_RELAY_URL = ""  # Online-Funktionen erst nach eigener Relay-URL-Konfiguration
 
 
 def resource_path(name):
-    return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / name
+    """Resolve bundled resources in source, PyInstaller onedir and onefile runs."""
+    if getattr(sys, "frozen", False):
+        base = getattr(sys, "_MEIPASS", None) or Path(sys.executable).resolve().parent
+    else:
+        base = getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent
+    return Path(base) / name
+
+
+def _writable_data_dir():
+    """Create a writable profile directory; fall back to temp if the profile is locked."""
+    global DATA_DIR
+    for candidate in (Path(DATA_DIR), _FALLBACK_DATA_DIR):
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write_test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink()
+            DATA_DIR = candidate
+            return candidate
+        except OSError:
+            continue
+    return Path(DATA_DIR)
+
+
+def _write_startup_log(details):
+    """Write launch details to the profile, falling back to the temp directory."""
+    for directory in (Path.home() / ".ipma_trainer", _FALLBACK_DATA_DIR):
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            path = directory / "error.log"
+            with path.open("a", encoding="utf-8") as log:
+                log.write("\n--- Startfehler ---\n" + details + "\n")
+            return path
+        except OSError:
+            continue
+    return Path(__import__("tempfile").gettempdir()) / "ipma_trainer_error.log"
+
+
+def report_startup_error(exc):
+    """Log fatal launch errors and show a GUI alert, without relying on stdout."""
+    import traceback
+    details = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+    log_path = _write_startup_log(details)
+    try:
+        if messagebox is not None:
+            messagebox.showerror("IPMA Lerntrainer – Startfehler", f"Die Anwendung konnte nicht gestartet werden.\n\n{exc}\n\nDetails: {log_path}")
+    except Exception:
+        pass
 
 
 def load_questions(path=None):
@@ -146,8 +194,7 @@ def weak_ids(history):
 
 
 def user_store():
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    return DATA_DIR / "progress.json"
+    return _writable_data_dir() / "progress.json"
 
 
 def read_store(path=None):
@@ -181,7 +228,7 @@ def save_result(question_id, correct, mode, total, correct_total, path=None):
 
 def pm_progress_path():
     """Eigene Datei für den Fragenkatalog; Hauptbank-Fortschritt bleibt unangetastet."""
-    return DATA_DIR / "pm_progress.json"
+    return _writable_data_dir() / "pm_progress.json"
 
 
 def load_pm_progress():
@@ -272,7 +319,7 @@ def room_request(host, port, key, action, name="", answered=0, correct=0, timeou
 class Trainer:
     def __init__(self, root):
         self.root=root; self.bank=load_questions(); self.data=read_store(); self.room=None; self.room_thread=None; self.room_info=None; self.client=None; self.client_name=""; self.relay_polling=False; self.relay_busy=False; self.relay_url=self.load_relay_url()
-        self.root.title(APP_TITLE); self.root.geometry("1120x700"); self.root.minsize(850,650); self.root.configure(bg=BG)
+        self.root.title(APP_TITLE); self.root.geometry("1120x830"); self.root.minsize(850,700); self.root.configure(bg=BG)
         self.style(); self.build_shell(); self.show_home()
         self.root.protocol("WM_DELETE_WINDOW",self.close)
 
@@ -319,7 +366,7 @@ class Trainer:
         self.card(grid,0,1,"⏱","ZEITGESTEUERT","Prüfung simulieren","60 Fragen in 90 Min wie in der echten Prüfung, bestanden ab 55 %.","Prüfung starten",self.start_exam)
         self.card(grid,1,0,"◎","GEZIELT WIEDERHOLEN","Schwachstellen", "Fragen, die du bei den letzten Versuchen oft falsch hattest – gezielt wiederholen.","Ansehen",self.weak_menu,badge=len(weak),secondary=("Üben",self.start_weak))
         self.group_card(grid,1,1)
-        self.card(grid,2,0,"✎","SEPARATER FRAGENKATALOG","PM-Prüfungsfragen (81)","Offene Fragen ohne Musterlösungen · Prüfung mit allen 81 oder 60 zufälligen Fragen · Üben nach Kategorie.","Katalog öffnen",self.start_pm_catalog,colspan=2)
+        self.card(grid,2,0,"✎","SEPARATER FRAGENKATALOG","PM-Prüfungsfragen (81)","Offene Fragen mit Musterlösungen · Prüfung mit allen 81 oder 60 zufälligen Fragen · Üben nach Kategorie.","Katalog öffnen",self.start_pm_catalog,colspan=2)
         filt=tk.Frame(self.content,bg=BG); filt.grid(row=3,column=0,sticky="ew",pady=(7,0))
         tk.Label(filt,text="Thema",bg=BG,fg=MUTED).pack(side="left")
         self.topic=tk.StringVar(value="Alle Themen"); ttk.Combobox(filt,textvariable=self.topic,state="readonly",values=["Alle Themen"]+sorted({q['topic'] for q in self.bank}),width=24).pack(side="left",padx=7)
@@ -391,7 +438,7 @@ class Trainer:
         """Auswahlseite für den separaten, offenen PM-Fragenkatalog."""
         self.clear()
         ttk.Label(self.content,text="PM-Prüfungsfragen · 81 offene Fragen",style="Title.TLabel").pack(anchor="w",pady=(8,4))
-        ttk.Label(self.content,text="Dieser Katalog ist von der 945-Fragen-Bank getrennt. Es gibt keine Musterlösungen; bewerte dich selbst und notiere deine Antwort.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=(0,14))
+        ttk.Label(self.content,text="Dieser Katalog ist von der 945-Fragen-Bank getrennt. Musterlösungen ergänzen deine Selbsteinschätzung und Notiz.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=(0,14))
         box=ttk.Frame(self.content); box.pack(anchor="w",fill="x",pady=5)
         ttk.Label(box,text="Prüfungsmodus:").pack(side="left",padx=(0,8))
         ttk.Button(box,text="Alle 81 Fragen",style="Primary.TButton",command=lambda:self.start_pm_run("exam",81)).pack(side="left",padx=4)
@@ -424,8 +471,19 @@ class Trainer:
         ttk.Label(self.content,text=f"Frage {self.pm_pos+1} von {len(self.pm_ids)}  ·  {q['category']}",style="Muted.TLabel").pack(anchor="w",pady=4)
         panel=tk.Frame(self.content,bg=PANEL,padx=20,pady=18); panel.pack(fill="both",expand=True,pady=8)
         tk.Label(panel,text=q["question"],bg=PANEL,fg=FG,font=("Segoe UI",16,"bold"),wraplength=950,justify="left").pack(anchor="w",pady=(0,14))
-        ttk.Label(panel,text="Deine Notiz / Antwort (keine Musterlösung hinterlegt):").pack(anchor="w")
-        self.pm_note=tk.Text(panel,height=8,wrap="word",bg=PANEL2,fg=FG,insertbackground=FG,relief="flat",font=("Segoe UI",11),padx=10,pady=8)
+        self.pm_solution_button=ttk.Button(panel,text="Musterlösung anzeigen",command=lambda:self.pm_show_solution(q))
+        self.pm_solution_button.pack(anchor="w",pady=(0,8))
+        self.pm_solution_panel=tk.Frame(panel,bg=PANEL2,padx=8,pady=6)
+        tk.Label(self.pm_solution_panel,text="Lösung und Erklärung",bg=PANEL2,fg=BLUE,font=("Segoe UI",10,"bold")).pack(anchor="w",pady=(0,4))
+        solution_body=tk.Frame(self.pm_solution_panel,bg=PANEL2)
+        solution_body.pack(fill="x")
+        self.pm_solution_text=tk.Text(solution_body,height=5,wrap="word",bg=PANEL2,fg=FG,relief="flat",font=("Segoe UI",10),padx=4,pady=3,state="disabled")
+        solution_scroll=ttk.Scrollbar(solution_body,orient="vertical",command=self.pm_solution_text.yview)
+        self.pm_solution_text.configure(yscrollcommand=solution_scroll.set)
+        self.pm_solution_text.pack(side="left",fill="x",expand=True)
+        solution_scroll.pack(side="right",fill="y")
+        ttk.Label(panel,text="Deine Notiz / Antwort:").pack(anchor="w")
+        self.pm_note=tk.Text(panel,height=5,wrap="word",bg=PANEL2,fg=FG,insertbackground=FG,relief="flat",font=("Segoe UI",11),padx=10,pady=8)
         self.pm_note.pack(fill="x",pady=6)
         old=self.pm_responses.get(q["id"],{})
         self.pm_note.insert("1.0",old.get("note",""))
@@ -438,6 +496,20 @@ class Trainer:
         ttk.Button(nav,text="Zurück",command=self.pm_previous).pack(side="left")
         ttk.Button(nav,text="Zur Startseite",command=self.pm_return_home).pack(side="left",padx=8)
         ttk.Button(nav,text="Weiter →",style="Primary.TButton",command=self.pm_next).pack(side="right")
+
+    def pm_show_solution(self, question):
+        """Blendet JSON-Lösung und Erklärung inline ein/aus, ohne Eingaben zu ändern."""
+        if self.pm_solution_panel.winfo_manager():
+            self.pm_solution_panel.pack_forget()
+            self.pm_solution_button.configure(text="Musterlösung anzeigen")
+            return
+        text=f"Lösung:\n{question['loesung']}\n\nErklärung:\n{question['erklaerung']}"
+        self.pm_solution_text.configure(state="normal")
+        self.pm_solution_text.delete("1.0","end")
+        self.pm_solution_text.insert("1.0",text)
+        self.pm_solution_text.configure(state="disabled")
+        self.pm_solution_panel.pack(fill="x",pady=(0,8))
+        self.pm_solution_button.configure(text="Musterlösung verbergen")
 
     def pm_save_current(self):
         q=pm_katalog.QUESTIONS[self.pm_ids[self.pm_pos]]
@@ -466,7 +538,7 @@ class Trainer:
         self.show_home()
 
     def load_relay_url(self):
-        try: return (DATA_DIR / "relay_url.txt").read_text(encoding="utf-8").strip() or DEFAULT_RELAY_URL
+        try: return (_writable_data_dir() / "relay_url.txt").read_text(encoding="utf-8").strip() or DEFAULT_RELAY_URL
         except OSError: return DEFAULT_RELAY_URL
 
     def save_relay_url(self):
@@ -482,7 +554,7 @@ class Trainer:
                 RelayClient(url)
             except ValueError as exc:
                 raise ValueError(f"Die Relay-URL ist ungültig: {exc} Trage die Basis-URL deines eigenen, erreichbaren Servers ein.") from exc
-            DATA_DIR.mkdir(parents=True,exist_ok=True); (DATA_DIR / "relay_url.txt").write_text(url,encoding="utf-8")
+            _writable_data_dir(); (DATA_DIR / "relay_url.txt").write_text(url,encoding="utf-8")
             self.relay_url=url; return True
         except Exception as e: messagebox.showerror("Server-URL",str(e)); return False
 
@@ -792,8 +864,25 @@ class Trainer:
 
 
 def main():
-    root=tk.Tk()
-    try:Trainer(root)
-    except Exception as e:messagebox.showerror("Fehler beim Laden",str(e));root.destroy();return
-    root.mainloop()
-if __name__=="__main__":main()
+    """Start the GUI; surface otherwise-silent windowed-build failures."""
+    try:
+        # Load bundled JSON inside guarded startup so missing/corrupt data is reported clearly.
+        pm_katalog.load_catalog(resource_path=resource_path)
+        if tk is None:
+            raise RuntimeError("Tkinter ist nicht verfügbar. Bitte eine vollständige Python-Installation verwenden.")
+        root = tk.Tk()
+        try:
+            Trainer(root)
+            root.mainloop()
+        except Exception:
+            try:
+                root.destroy()
+            except Exception:
+                pass
+            raise
+    except Exception as exc:
+        report_startup_error(exc)
+
+
+if __name__ == "__main__":
+    main()
