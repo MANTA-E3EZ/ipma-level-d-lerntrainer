@@ -2,6 +2,8 @@
 import hashlib, json, random, re, secrets, socket, socketserver, sys, threading, time, webbrowser, urllib.request, urllib.error
 from datetime import datetime
 from pathlib import Path
+from navigator import toggle_bookmark, is_bookmarked
+from navigator import NavigatorMixin
 import pm_katalog
 try:
     import tkinter as tk
@@ -16,6 +18,40 @@ PASS_PERCENT, EXAM_COUNT, EXAM_SECONDS = 55, 60, 90 * 60
 DATA_DIR = Path.home() / ".ipma_trainer"
 _FALLBACK_DATA_DIR = Path(__import__("tempfile").gettempdir()) / "ipma_trainer"
 DEFAULT_RELAY_URL = ""  # Online-Funktionen erst nach eigener Relay-URL-Konfiguration
+
+# Anzeige-Gruppierung der 14 verbleibenden IPMA-Kompetenzelemente. Nur die Anzeige ändert sich:
+# q["topic"] (interne Schlüssel, Gruppencode-Seed, Fortschritt) bleibt unverändert.
+TOPIC_GROUPS = [
+    ('4.3', 'Perspective', 'Kontext-Kompetenzen', '#83aaff', [(1, 'Strategie', 'Strategie'), (2, 'Governance, Strukturen & Prozesse', 'Governance Strukturen Prozesse'), (4, 'Macht & Interessen', 'Macht Interessen')]),
+    ('4.4', 'People', 'Persönliche & soziale Kompetenzen', '#b48cff', [(3, 'Persönliche Kommunikation', 'Persönliche Kommunikation')]),
+    ('4.5', 'Practice', 'Technische Kompetenzen', '#61d6a7', [(1, 'Projektdesign', 'Projektdesign'), (2, 'Anforderungen & Ziele', 'Anforderungen Ziele'), (3, 'Leistungsumfang & Lieferobjekte', 'Leistungsumfang Lieferobjekte'), (4, 'Ablauf & Termine', 'Ablauf Termine'), (5, 'Organisation, Information & Dokumentation', 'Organisation Information Dokumentation'), (7, 'Kosten & Finanzen', 'Kosten Finanzierung'), (8, 'Ressourcen', 'Ressourcen'), (10, 'Planung & Steuerung', 'Planung Steuerung'), (11, 'Chancen & Risiken', 'Chancen Risiken'), (12, 'Stakeholder', 'Stakeholder')]),
+]
+ALL_TOPICS = "Alle Themen"
+
+def display_topic(internal):
+    """Anzeigename wie '4.5 8. Ressourcen'; unbekannte Themen bleiben unverändert."""
+    for code, _, _, _, items in TOPIC_GROUPS:
+        for num, title, key in items:
+            if key == internal: return f"{code} {num}. {title}"
+    return internal
+
+def topic_group_key(code): return "group:" + code
+
+def topics_for_selection(selection):
+    """None = alle Themen; sonst Menge interner Themenschlüssel (Einzelthema oder ganze Gruppe)."""
+    if not selection or selection == ALL_TOPICS: return None
+    if selection.startswith("group:"):
+        code = selection[len("group:"):]
+        return {key for c, _, _, _, items in TOPIC_GROUPS if c == code for _, _, key in items}
+    return {selection}
+
+def topic_button_text(selection):
+    if not selection or selection == ALL_TOPICS: return "Thema: Alle Themen  ▾"
+    if selection.startswith("group:"):
+        code = selection[len("group:"):]
+        group = next(g for g in TOPIC_GROUPS if g[0] == code)
+        return f"Gruppe {code} {group[1]}  ▾"
+    return f"Thema: {display_topic(selection)}  ▾"
 
 
 def resource_path(name):
@@ -184,10 +220,12 @@ def decode_code(code):
     return {"v": 2, "mode": "learn", "seed": code}
 
 
-def weak_ids(history):
-    """IDs falsch beantworteter Fragen, falls Fehler mindestens so häufig wie richtig in letzten 3."""
+def weak_ids(history, valid_question_ids=None):
+    """IDs falsch beantworteter aktiver Fragen; veraltete Bank-IDs werden ignoriert."""
+    valid = None if valid_question_ids is None else set(valid_question_ids)
     result=[]
     for qid, attempts in history.items():
+        if valid is not None and qid not in valid: continue
         recent=attempts[-3:]; wrong=sum(not bool(x) for x in recent); right=len(recent)-wrong
         if wrong >= 1 and wrong >= right: result.append(qid)
     return result
@@ -203,7 +241,7 @@ def read_store(path=None):
     try:
         obj=json.loads(p.read_text(encoding="utf8"))
         if not isinstance(obj, dict): raise ValueError()
-        obj.setdefault("weak", {}); obj.setdefault("sessions", [])
+        obj.setdefault("weak", {}); obj.setdefault("sessions", []); obj.setdefault("bookmarks", [])
         return obj
     except (json.JSONDecodeError, OSError, ValueError): return {"weak": {}, "sessions": []}
 
@@ -316,8 +354,9 @@ def room_request(host, port, key, action, name="", answered=0, correct=0, timeou
     return result
 
 
-class Trainer:
+class Trainer(NavigatorMixin):
     def __init__(self, root):
+        self.session_live=False; self.nav_bookmarked_only=False; self._nav_return=None
         self.root=root; self.bank=load_questions(); self.data=read_store(); self.room=None; self.room_thread=None; self.room_info=None; self.client=None; self.client_name=""; self.relay_polling=False; self.relay_busy=False; self.relay_url=self.load_relay_url()
         self.root.title(APP_TITLE); self.root.geometry("1120x830"); self.root.minsize(850,700); self.root.configure(bg=BG)
         self.style(); self.build_shell(); self.show_home()
@@ -356,7 +395,7 @@ class Trainer:
         for w in self.content.winfo_children(): w.destroy()
 
     def show_home(self):
-        self.clear(); n=len(self.bank); topics=len({q['topic'] for q in self.bank}); weak=weak_ids(self.data["weak"])
+        self.clear(); n=len(self.bank); topics=len({q['topic'] for q in self.bank}); weak=weak_ids(self.data["weak"], {q["id"] for q in self.bank})
         self.content.columnconfigure(0,weight=1); self.content.rowconfigure(2,weight=1); self.content.rowconfigure(3,weight=0)
         ttk.Label(self.content,text="Dein Lernbereich",style="Title.TLabel").grid(row=0,column=0,sticky="w",pady=(4,0))
         ttk.Label(self.content,text=f"Offline-Lerntrainer  ·  Fragenbank {n} Fragen  ·  {topics} Themen  ·  pro Durchlauf bis zu 60 Fragen",style="Muted.TLabel").grid(row=1,column=0,sticky="w",pady=(0,8))
@@ -369,9 +408,40 @@ class Trainer:
         self.card(grid,2,0,"✎","SEPARATER FRAGENKATALOG","PM-Prüfungsfragen (81)","Offene Fragen mit Musterlösungen · Prüfung mit allen 81 oder 60 zufälligen Fragen · Üben nach Kategorie.","Katalog öffnen",self.start_pm_catalog,colspan=2)
         filt=tk.Frame(self.content,bg=BG); filt.grid(row=3,column=0,sticky="ew",pady=(7,0))
         tk.Label(filt,text="Thema",bg=BG,fg=MUTED).pack(side="left")
-        self.topic=tk.StringVar(value="Alle Themen"); ttk.Combobox(filt,textvariable=self.topic,state="readonly",values=["Alle Themen"]+sorted({q['topic'] for q in self.bank}),width=24).pack(side="left",padx=7)
+        self.topic=tk.StringVar(value=ALL_TOPICS); self.topic_btn=tk.Button(filt,text=topic_button_text(ALL_TOPICS),command=self.topic_picker,bg=PANEL2,fg=FG,activebackground=LINE,activeforeground=FG,relief="flat",font=("Segoe UI",10,"bold"),padx=12,pady=5); self.topic_btn.pack(side="left",padx=7)
         tk.Label(filt,text="Fragetyp",bg=BG,fg=MUTED).pack(side="left",padx=(8,0)); self.qtype=tk.StringVar(value="Alle Fragetypen")
         ttk.Combobox(filt,textvariable=self.qtype,state="readonly",values=["Alle Fragetypen","Multiple Choice","Offene Fragen"],width=18).pack(side="left",padx=7)
+        ttk.Button(filt,text="Fragen-Navigator",command=lambda:self.open_navigator(False)).pack(side="left",padx=(14,4))
+        ttk.Button(filt,text="Gemerkte Fragen",command=lambda:self.open_navigator(True)).pack(side="left",padx=4)
+
+    def topic_picker(self):
+        """Themenauswahl mit farbigen IPMA-Gruppen (4.3 blau, 4.4 lila, 4.5 grün); scrollbar."""
+        top=tk.Toplevel(self.root); top.title("Thema wählen"); top.configure(bg=BG); top.transient(self.root); top.geometry("600x660")
+        def choose(value):
+            self.topic.set(value); self.topic_btn.config(text=topic_button_text(value)); top.destroy()
+        tk.Label(top,text="Thema wählen",bg=BG,fg=FG,font=("Segoe UI",15,"bold")).pack(anchor="w",padx=18,pady=(14,2))
+        tk.Label(top,text="Gruppenbuttons wählen alle Kompetenzelemente einer IPMA-Gruppe. Zahlen = Fragen in der Fragenbank.",bg=BG,fg=MUTED,font=("Segoe UI",9),wraplength=540,justify="left").pack(anchor="w",padx=18,pady=(0,8))
+        wrap=tk.Frame(top,bg=BG); wrap.pack(fill="both",expand=True,padx=18,pady=(0,14))
+        canvas=tk.Canvas(wrap,bg=BG,highlightthickness=0); bar=ttk.Scrollbar(wrap,orient="vertical",command=canvas.yview)
+        inner=tk.Frame(canvas,bg=BG)
+        inner.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.create_window((0,0),window=inner,anchor="nw",width=540); canvas.configure(yscrollcommand=bar.set)
+        canvas.pack(side="left",fill="both",expand=True); bar.pack(side="right",fill="y")
+        top.bind("<MouseWheel>",lambda e:canvas.yview_scroll(int(-e.delta/120),"units"))
+        top.bind("<Button-4>",lambda e:canvas.yview_scroll(-1,"units")); top.bind("<Button-5>",lambda e:canvas.yview_scroll(1,"units"))
+        counts={}
+        for q in self.bank: counts[q["topic"]]=counts.get(q["topic"],0)+1
+        def option(text,value,color,bold=False):
+            row=tk.Frame(inner,bg=BG); row.pack(fill="x",pady=2)
+            tk.Frame(row,bg=color,width=6).pack(side="left",fill="y")
+            tk.Button(row,text=text,command=lambda:choose(value),bg=PANEL2,fg=FG,activebackground=LINE,activeforeground=FG,relief="flat",anchor="w",font=("Segoe UI",10,"bold" if bold else "normal"),padx=10,pady=5).pack(side="left",fill="x",expand=True,padx=(6,0))
+        option("Alle Themen (14 Kompetenzelemente)",ALL_TOPICS,BLUE,bold=True)
+        for code,gname,gdesc,color,items in TOPIC_GROUPS:
+            n=sum(counts.get(key,0) for _,_,key in items)
+            head=tk.Frame(inner,bg=BG); head.pack(fill="x",pady=(12,2))
+            tk.Label(head,text=f"{code} {gname} · {gdesc}",bg=BG,fg=color,font=("Segoe UI",11,"bold")).pack(side="left")
+            tk.Button(head,text=f"Gruppe {code} wählen ({n})",command=lambda c=code:choose(topic_group_key(c)),bg=color,fg="#111213",relief="flat",font=("Segoe UI",9,"bold"),padx=8,pady=3).pack(side="right")
+            for num,title,key in items: option(f"{code} {num}. {title}   ·   {counts.get(key,0)} Fragen",key,color)
 
     def card(self,parent,row,col,icon,eyebrow,title,desc,button,command,badge=None,secondary=None,colspan=1):
         f=tk.Frame(parent,bg=PANEL,highlightbackground=LINE,highlightthickness=1,padx=17,pady=10); f.grid(row=row,column=col,columnspan=colspan,sticky="nsew",padx=6,pady=5)
@@ -405,7 +475,8 @@ class Trainer:
         tk.Button(f,text="Server-Einstellungen · LAN / Online",command=self.group_menu,bg=PANEL,fg=BLUE,activebackground=PANEL2,activeforeground=BLUE,relief="flat",font=("Segoe UI",8,"underline")).pack(anchor="w",pady=(4,0))
 
     def filtered(self):
-        return [i for i,q in enumerate(self.bank) if (self.topic.get()=="Alle Themen" or q["topic"]==self.topic.get()) and (self.qtype.get()=="Alle Fragetypen" or (self.qtype.get()=="Multiple Choice" and q["type"]=="multiple_choice") or (self.qtype.get()=="Offene Fragen" and q["type"]=="open"))]
+        topics=topics_for_selection(self.topic.get())
+        return [i for i,q in enumerate(self.bank) if (topics is None or q["topic"] in topics) and (self.qtype.get()=="Alle Fragetypen" or (self.qtype.get()=="Multiple Choice" and q["type"]=="multiple_choice") or (self.qtype.get()=="Offene Fragen" and q["type"]=="open"))]
 
     def start_exam(self):
         """Startet eine zufällige, zeitbegrenzte Prüfung vollständig offline."""
@@ -415,7 +486,7 @@ class Trainer:
 
     def start_weak(self, ids=None):
         """Startet eine Übungsrunde mit den aktuell ermittelten Schwachstellen."""
-        if ids is None: ids=weak_ids(self.data["weak"])
+        if ids is None: ids=weak_ids(self.data["weak"], {q["id"] for q in self.bank})
         weak=set(ids or [])
         indices=[i for i,q in enumerate(self.bank) if q["id"] in weak]
         if not indices:
@@ -427,18 +498,18 @@ class Trainer:
         self.launch([indices[j] for j in order],"weak")
 
     def weak_menu(self):
-        ids=weak_ids(self.data["weak"]); self.clear(); ttk.Label(self.content,text=f"Schwachstellen · {len(ids)} Fragen",style="Title.TLabel").pack(anchor="w",pady=8)
+        ids=weak_ids(self.data["weak"], {q["id"] for q in self.bank}); self.clear(); ttk.Label(self.content,text=f"Schwachstellen · {len(ids)} Fragen",style="Title.TLabel").pack(anchor="w",pady=8)
         if not ids: ttk.Label(self.content,text="Noch keine Schwachstellen – beantworte Fragen im Lern- oder Prüfungsmodus.",style="Muted.TLabel").pack(anchor="w",pady=12)
         else:
             box=tk.Listbox(self.content,bg=PANEL,fg=FG,selectbackground=BLUE,height=16,relief="flat",font=("Segoe UI",10)); box.pack(fill="both",expand=True,pady=10)
-            for i in ids: box.insert("end",f"{self.bank[next((j for j,q in enumerate(self.bank) if q['id']==i),0)]['topic']}  ·  {next((q['question'] for q in self.bank if q['id']==i),'')}")
+            for i in ids: box.insert("end",f"{display_topic(self.bank[next((j for j,q in enumerate(self.bank) if q['id']==i),0)]['topic'])}  ·  {next((q['question'] for q in self.bank if q['id']==i),'')}")
         bar=ttk.Frame(self.content); bar.pack(fill="x",pady=8); ttk.Button(bar,text="Üben",style="Primary.TButton",command=lambda:self.start_weak(ids)).pack(side="left"); ttk.Button(bar,text="Zurück",command=self.show_home).pack(side="left",padx=8)
 
     def start_pm_catalog(self):
         """Auswahlseite für den separaten, offenen PM-Fragenkatalog."""
         self.clear()
         ttk.Label(self.content,text="PM-Prüfungsfragen · 81 offene Fragen",style="Title.TLabel").pack(anchor="w",pady=(8,4))
-        ttk.Label(self.content,text="Dieser Katalog ist von der 945-Fragen-Bank getrennt. Musterlösungen ergänzen deine Selbsteinschätzung und Notiz.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=(0,14))
+        ttk.Label(self.content,text="Dieser Katalog ist von der Hauptfragenbank getrennt. Musterlösungen ergänzen deine Selbsteinschätzung und Notiz.",style="Muted.TLabel",wraplength=900).pack(anchor="w",pady=(0,14))
         box=ttk.Frame(self.content); box.pack(anchor="w",fill="x",pady=5)
         ttk.Label(box,text="Prüfungsmodus:").pack(side="left",padx=(0,8))
         ttk.Button(box,text="Alle 81 Fragen",style="Primary.TButton",command=lambda:self.start_pm_run("exam",81)).pack(side="left",padx=4)
@@ -536,6 +607,28 @@ class Trainer:
     def pm_return_home(self):
         if hasattr(self,"pm_note") and self.pm_note.winfo_exists(): self.pm_save_current()
         self.show_home()
+
+    # --- Fragen-Navigator / Lesezeichen (siehe navigator.py) ---
+    def _nav_groups(self): return TOPIC_GROUPS
+    def persist_data(self): write_store(self.data)
+    def reload_data(self): self.data=read_store()
+    def nav_blocked_reason(self):
+        if self.session_live and self.mode=="exam" and (getattr(self,"deadline",None) is None or time.time()<self.deadline): return "Während einer Prüfungssimulation ist der Navigator gesperrt. Bitte zuerst die Prüfung beenden."
+        if self.session_live and self.client: return "Während einer Gruppen-Lernrunde ist der Navigator gesperrt. Bitte zuerst die Runde beenden."
+        return None
+    def session_active(self):
+        return self.session_live and bool(getattr(self,"ids",None))
+    def resume_session(self):
+        self.quiz_screen(); self.render_question()
+    def open_navigator(self, bookmarked_only=False):
+        if self.nav_blocked_reason():
+            messagebox.showinfo("Navigator gesperrt", self.nav_blocked_reason()); return
+        self.nav_set_return(self.resume_session if self.session_active() else self.show_home)
+        self.show_navigator(bookmarked_only)
+    def toggle_current_bookmark(self):
+        q=self.bank[self.ids[self.pos]]
+        self.reload_data(); toggle_bookmark(self.data,q["id"]); self.persist_data()
+        self.mark_btn.config(text="Merken entfernen" if q["id"] in self.data["bookmarks"] else "Merken")
 
     def load_relay_url(self):
         try: return (_writable_data_dir() / "relay_url.txt").read_text(encoding="utf-8").strip() or DEFAULT_RELAY_URL
@@ -667,13 +760,13 @@ class Trainer:
             self.launch(ids,"learn",code)
         else:
             # Filtered local rounds retain weak-question weighting and do not advertise a misleading group code.
-            weak=set(weak_ids(self.data["weak"]))
+            weak=set(weak_ids(self.data["weak"], {q["id"] for q in self.bank}))
             ids=weighted_learning_questions(self.bank,code,weak,candidates,60)
             self.launch(ids,"learn")
 
     def launch(self,ids,mode,code=None,seed=None):
         self.ids=list(ids); self.mode=mode; self.code=code; self.seed=seed; self.answers={}; self.correct=set(); self.answered=set(); self.pos=0; self.started=time.time(); self.deadline=self.started+EXAM_SECONDS if mode=="exam" else None
-        self.quiz_screen(); self.render_question()
+        self.session_live=True; self.quiz_screen(); self.render_question()
 
     def quiz_screen(self):
         self.clear(); header=ttk.Frame(self.content); header.pack(fill="x",pady=5)
@@ -700,6 +793,11 @@ class Trainer:
         bottom=ttk.Frame(self.content); bottom.pack(fill="x",pady=12)
         self.prev_btn=ttk.Button(bottom,text="← Zurück",command=self.previous); self.prev_btn.pack(side="left")
         self.next_btn=ttk.Button(bottom,text="Weiter →",style="Primary.TButton",command=self.next); self.next_btn.pack(side="right")
+        self.mark_btn=None
+        if self.mode in ("learn","weak"):
+            self.mark_btn=ttk.Button(bottom,text="Merken",command=self.toggle_current_bookmark); self.mark_btn.pack(side="right",padx=6)
+            ttk.Button(bottom,text="Gemerkte Fragen",command=lambda:self.open_navigator(True)).pack(side="right",padx=6)
+            ttk.Button(bottom,text="Fragen-Navigator",command=lambda:self.open_navigator(False)).pack(side="right",padx=6)
         self.live_label=ttk.Label(self.content,text="",style="Muted.TLabel"); self.live_label.pack(anchor="w")
         if self.mode=="exam": self.root.after(1000,self.tick)
         if self.client: self.root.after(1500,self.sync_room)
@@ -710,7 +808,7 @@ class Trainer:
 
     def render_question(self):
         for w in self.opts.winfo_children(): w.destroy()
-        q=self.bank[self.ids[self.pos]]; self.topic_label.config(text=f"{q['topic']}  ·  {'Multiple Choice' if q['type']=='multiple_choice' else 'Offene Frage'}")
+        q=self.bank[self.ids[self.pos]]; self.topic_label.config(text=f"{display_topic(q['topic'])}  ·  {'Multiple Choice' if q['type']=='multiple_choice' else 'Offene Frage'}")
         self.question_label.config(text=q["question"])
         badge_text=answer_count_label(q)
         if badge_text:
@@ -720,6 +818,8 @@ class Trainer:
         else:
             self.answer_count_badge.pack_forget()
         self.progress_label.config(text=f"Frage {self.pos+1} von {len(self.ids)}   ·   Gewusst/richtig: {len(self.correct)}")
+        if getattr(self,"mark_btn",None) is not None:
+            self.mark_btn.config(text="Merken entfernen" if is_bookmarked(self.data,q["id"]) else "Merken")
         self.progressbar["value"]=(self.pos+1)/len(self.ids)*100; self.prev_btn.config(state="normal" if self.pos else "disabled")
         self.feedback.config(text=""); self.choice_vars={}; self.checked=False
         ans=self.answers.get(self.pos,{})
@@ -778,6 +878,7 @@ class Trainer:
         if left==0:self.finish()
         else:self.root.after(1000,self.tick)
     def finish(self):
+        self.session_live=False
         if self.mode=="exam":
             if self.pos not in self.answered:
                 q=self.bank[self.ids[self.pos]]

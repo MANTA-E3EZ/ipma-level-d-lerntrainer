@@ -9,6 +9,10 @@ class TrainerLogicTests(unittest.TestCase):
         tree = ast.parse(source)
         trainer = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Trainer")
         methods = {node.name for node in trainer.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        nav_tree = ast.parse(Path(main.__file__).with_name("navigator.py").read_text(encoding="utf-8"))
+        for cls in nav_tree.body:
+            if isinstance(cls, ast.ClassDef) and cls.name == "NavigatorMixin":
+                methods |= {node.name for node in cls.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         references = []
         for node in ast.walk(trainer):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "self":
@@ -45,20 +49,34 @@ class TrainerLogicTests(unittest.TestCase):
                 main.messagebox = previous[1]
 
     def test_question_load(self):
-        bank=main.load_questions(); self.assertEqual(len(bank),945); self.assertEqual(len({q['topic'] for q in bank}),28)
+        bank=main.load_questions(); self.assertEqual(len(bank),506); self.assertEqual(len({q['topic'] for q in bank}),14)
+        from collections import Counter
+        expected={'Strategie':37,'Governance Strukturen Prozesse':39,'Macht Interessen':29,'Persönliche Kommunikation':34,
+                  'Projektdesign':44,'Anforderungen Ziele':37,'Leistungsumfang Lieferobjekte':34,'Ablauf Termine':30,
+                  'Organisation Information Dokumentation':36,'Kosten Finanzierung':37,'Ressourcen':36,'Planung Steuerung':44,
+                  'Chancen Risiken':36,'Stakeholder':33}
+        self.assertEqual(Counter(q['topic'] for q in bank),expected)
+        self.assertEqual(len({q['id'] for q in bank}),506)
+    def test_active_bank_topics_and_ids_are_stable(self):
+        bank=main.load_questions()
+        self.assertEqual({q['topic'] for q in bank},{'Strategie','Governance Strukturen Prozesse','Macht Interessen','Persönliche Kommunikation','Projektdesign','Anforderungen Ziele','Leistungsumfang Lieferobjekte','Ablauf Termine','Organisation Information Dokumentation','Kosten Finanzierung','Ressourcen','Planung Steuerung','Chancen Risiken','Stakeholder'})
+        ids={q['id'] for q in bank}
+        self.assertEqual(len(ids),506)
+        self.assertTrue(all(q['id'].startswith(('T3-','T4-','T5-','T6-','T7-','T9-','T10-','T11-','T12-','T13-','T14-','T16-','T17-','T18-')) for q in bank))
+
     def test_answer_count_labels_and_mc_bank_integrity(self):
         self.assertEqual(main.answer_count_label({"type":"multiple_choice","correct_answers":["A"]}),"Wähle 1 Antwort")
         self.assertEqual(main.answer_count_label({"type":"multiple_choice","correct_answers":["A","B"]}),"Wähle 2 Antworten")
         self.assertEqual(main.answer_count_label({"type":"open","correct_answers":["A"]}),"")
         from collections import Counter
         mc=[q for q in main.load_questions() if q["type"]=="multiple_choice"]
-        self.assertEqual(len(mc),473)
+        self.assertEqual(len(mc),262)
         counts=Counter(len(q.get("correct_answers",[])) for q in mc)
         self.assertTrue(all(n>=1 for n in counts),f"MC-Fragen ohne korrekte Antwort: {[q['id'] for q in mc if not q.get('correct_answers')]}")
         for q in mc:
             n=len(q["correct_answers"])
             self.assertEqual(main.answer_count_label(q),f"Wähle {n} {'Antwort' if n==1 else 'Antworten'}",q['id'])
-        self.assertEqual(sum(counts.values()),473)
+        self.assertEqual(sum(counts.values()),262)
         self.mc_answer_distribution=dict(sorted(counts.items()))
 
     def test_badge_uses_red_background_and_white_bold_text(self):
@@ -89,12 +107,13 @@ class TrainerLogicTests(unittest.TestCase):
         for code in ('ABCD','A2B3CD','A2B0C','A2BIC','A2B-C*'):
             with self.subTest(code=code), self.assertRaises(ValueError): main.decode_code(code)
     def test_code_has_no_legacy_prefix_or_payload(self):
-        code=main.encode_code({'v':2,'mode':'learn','seed':'A2B3C','ids':list(range(945))})
+        code=main.encode_code({'v':2,'mode':'learn','seed':'A2B3C','ids':list(range(506))})
         self.assertEqual(code,'A2B3C'); self.assertEqual(len(code),5); self.assertNotIn('IPMA',code)
     def test_weak_history_persistence(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'progress.json'; main.save_result('q1',False,'learn',1,0,p); main.save_result('q1',True,'learn',1,1,p); main.save_result('q2',False,'exam',1,0,p)
             data=main.read_store(p); self.assertEqual(set(main.weak_ids(data['weak'])),{'q1','q2'}); self.assertEqual(len(data['sessions']),3)
+            self.assertEqual(main.weak_ids(data['weak'], {'q1'}), ['q1'])
     def test_exam_threshold(self):
         self.assertTrue(main.exam_score(33,60)['passed']); self.assertFalse(main.exam_score(32,60)['passed']); self.assertEqual(main.exam_score(33,60)['percent'],55.0)
     def test_socket_room_two_clients(self):
@@ -149,7 +168,7 @@ class TrainerLogicTests(unittest.TestCase):
             Frame=Label=Button=Entry=Widget
             StringVar=Var
         class FakeTtk:
-            Frame=Label=Widget
+            Frame=Label=Button=Widget
             class Combobox(Widget): pass
         oldtk,oldttk=main.tk,main.ttk
         try:
@@ -162,6 +181,7 @@ class TrainerLogicTests(unittest.TestCase):
             trainer.start_learn=lambda:None; trainer.start_exam=lambda:None; trainer.weak_menu=lambda:None
             trainer.start_weak=lambda:None; trainer.group_menu=lambda:None; trainer.join_code=lambda:None
             main.Trainer.show_home(trainer)
+            self.assertTrue(any("506 Fragen" in c.text and "14 Themen" in c.text for c in Widget.instances))
             # Four UI cards are installed by calls to card/group_card on a single 2x2 grid.
             grid=next(c for c in Widget.instances if c.gridkw.get("row")==2 and c.kw.get("bg")==main.BG)
             self.assertEqual(sum(1 for c in grid.children if c.gridkw.get("row") in (0,1)),4)
@@ -309,7 +329,7 @@ class PMCatalogTests(unittest.TestCase):
 
     def test_pm_catalog_separate_and_progress_file(self):
         import pm_katalog
-        self.assertEqual(len(main.load_questions()),945)
+        self.assertEqual(len(main.load_questions()),506)
         self.assertTrue(set(q['question'] for q in pm_katalog.QUESTIONS).isdisjoint(q['question'] for q in main.load_questions()))
         with tempfile.TemporaryDirectory() as d:
             original=main.DATA_DIR; main.DATA_DIR=Path(d)
@@ -371,3 +391,59 @@ class FrozenStartupTests(unittest.TestCase):
             self.assertIn("simulierter Tk-Startfehler", logfile.read_text(encoding="utf-8"))
             self.assertTrue(shown)
             self.assertIn(str(logfile), shown[0][1])
+
+
+class TopicGroupingTests(unittest.TestCase):
+    EXPECTED_LABELS = {
+        "Strategie": "4.3 1. Strategie",
+        "Governance Strukturen Prozesse": "4.3 2. Governance, Strukturen & Prozesse",
+        "Macht Interessen": "4.3 4. Macht & Interessen",
+        "Persönliche Kommunikation": "4.4 3. Persönliche Kommunikation",
+        "Projektdesign": "4.5 1. Projektdesign",
+        "Anforderungen Ziele": "4.5 2. Anforderungen & Ziele",
+        "Leistungsumfang Lieferobjekte": "4.5 3. Leistungsumfang & Lieferobjekte",
+        "Ablauf Termine": "4.5 4. Ablauf & Termine",
+        "Organisation Information Dokumentation": "4.5 5. Organisation, Information & Dokumentation",
+        "Kosten Finanzierung": "4.5 7. Kosten & Finanzen",
+        "Ressourcen": "4.5 8. Ressourcen",
+        "Planung Steuerung": "4.5 10. Planung & Steuerung",
+        "Chancen Risiken": "4.5 11. Chancen & Risiken",
+        "Stakeholder": "4.5 12. Stakeholder",
+    }
+
+    def test_labels_cover_all_14_internal_topics_in_order(self):
+        bank = main.load_questions()
+        self.assertEqual({q["topic"] for q in bank}, set(self.EXPECTED_LABELS))
+        self.assertEqual([main.display_topic(k) for _, _, _, _, items in main.TOPIC_GROUPS for _, _, k in items],
+                         list(self.EXPECTED_LABELS.values()))
+        self.assertEqual([g[0] for g in main.TOPIC_GROUPS], ["4.3", "4.4", "4.5"])
+        self.assertEqual([g[3] for g in main.TOPIC_GROUPS], ["#83aaff", "#b48cff", "#61d6a7"])
+
+    def test_internal_keys_unchanged_and_display_only(self):
+        bank = main.load_questions()
+        before = {q["id"]: q["topic"] for q in bank}
+        for q in bank: main.display_topic(q["topic"])
+        self.assertEqual({q["id"]: q["topic"] for q in bank}, before)
+        self.assertEqual(main.display_topic("Unbekannt"), "Unbekannt")
+        self.assertEqual(main.display_topic("Ressourcen"), "4.5 8. Ressourcen")
+
+    def test_group_selection_maps_to_internal_keys(self):
+        self.assertIsNone(main.topics_for_selection("Alle Themen"))
+        self.assertEqual(main.topics_for_selection("group:4.3"), {"Strategie", "Governance Strukturen Prozesse", "Macht Interessen"})
+        self.assertEqual(main.topics_for_selection("group:4.4"), {"Persönliche Kommunikation"})
+        self.assertEqual(len(main.topics_for_selection("group:4.5")), 10)
+        self.assertEqual(main.topics_for_selection("Ressourcen"), {"Ressourcen"})
+
+    def test_group_question_counts_cover_active_bank(self):
+        bank = main.load_questions()
+        total = sum(sum(1 for q in bank if q["topic"] in main.topics_for_selection("group:" + g[0])) for g in main.TOPIC_GROUPS)
+        self.assertEqual(total, len(bank))
+
+    def test_button_text_uses_display_labels(self):
+        self.assertEqual(main.topic_button_text("Ressourcen"), "Thema: 4.5 8. Ressourcen  ▾")
+        self.assertEqual(main.topic_button_text("group:4.4"), "Gruppe 4.4 People  ▾")
+
+    def test_seed_and_group_code_unaffected_by_labels(self):
+        bank = main.load_questions()
+        self.assertEqual(main.seeded_questions(bank, "ABCDE", 60), main.seeded_questions(bank, "ABCDE", 60))
+        self.assertTrue(all(q["topic"] in self.EXPECTED_LABELS for q in bank))

@@ -1,6 +1,8 @@
 # IPMA Level D – Desktop-Lerntrainer
 
-Eigenständige Python-/Tkinter-App, offline nutzbar. Die Fragenbank aus `index.html` enthält unverändert 945 Fragen in 28 Themen. Jeder Lern- und Prüfungsdurchlauf umfasst maximal 60 Fragen; Thema-/Fragetypfilter und Schwachstellenrunden können kürzere Runden ergeben.
+Eigenständige Python-/Tkinter-App, offline nutzbar. Die Fragenbank aus `index.html` enthält 506 Fragen in 14 ausgewählten Themen. Jeder Lern- und Prüfungsdurchlauf umfasst maximal 60 Fragen; Thema-/Fragetypfilter und Schwachstellenrunden können kürzere Runden ergeben. Fragen der übrigen Kompetenzthemen sind vollständig aus der Hauptfragenbank entfernt. Gespeicherte Fortschrittsdaten bleiben erhalten; Schwachstellen- und Wiederholungsansichten ignorieren IDs, die nicht mehr in der aktiven Bank enthalten sind.
+
+Aktive Themen und Fragezahlen: Strategie (37), Governance, Strukturen & Prozesse (39; intern „Governance Strukturen Prozesse“), Macht & Interessen (29; „Macht Interessen“), Persönliche Kommunikation (34), Projektdesign (44), Anforderungen & Ziele (37; „Anforderungen Ziele“), Leistungsumfang & Lieferobjekte (34; „Leistungsumfang Lieferobjekte“), Ablauf & Termine (30; „Ablauf Termine“), Organisation, Information & Dokumentation (36; „Organisation Information Dokumentation“), Kosten & Finanzierung (37; „Kosten Finanzierung“), Ressourcen (36), Planung & Steuerung (44; „Planung Steuerung“), Chancen & Risiken (36; „Chancen Risiken“), Stakeholder (33).
 
 ## PM-Prüfungsfragen-Katalog
 
@@ -42,3 +44,21 @@ Python 3.10+ inklusive Tkinter; `python main.py`. Keine Python-Pakete zur Laufze
 ## Quelle und Bewertung
 
 Die beigefügte HTML-Fassung nutzt browserlokale Konten und Fortschrittsdaten; Desktop-Daten werden lokal gespeichert. MC wird nur bei exakt passender Antwortmenge gewertet. Offene Fragen werden selbst eingeschätzt (auch in der Prüfung durch Einblenden der Musterlösung). Die Wertung ist eine Lernhilfe, keine offizielle IPMA-Bewertung.
+
+## Themenauswahl und Anzeige (IPMA-Gruppen)
+
+Die 14 verbleibenden Kompetenzelemente werden in der Oberfläche nach IPMA-Bereichen gruppiert und mit Originalnummern angezeigt:
+
+- **4.3 Perspective (blau)**: 4.3 1. Strategie · 4.3 2. Governance, Strukturen & Prozesse · 4.3 4. Macht & Interessen
+- **4.4 People (lila)**: 4.4 3. Persönliche Kommunikation
+- **4.5 Practice (grün)**: 4.5 1. Projektdesign · 2. Anforderungen & Ziele · 3. Leistungsumfang & Lieferobjekte · 4. Ablauf & Termine · 5. Organisation, Information & Dokumentation · 7. Kosten & Finanzen · 8. Ressourcen · 10. Planung & Steuerung · 11. Chancen & Risiken · 12. Stakeholder
+
+Der Thema-Filter auf der Startseite öffnet eine Auswahl mit Gruppenbuttons (z. B. „Gruppe 4.5 wählen“) und Einzelthemen inklusive Fragezahl. Die Anzeige in Fragekopf, Schwachstellenliste, Ergebnissen und Gruppenmodus nutzt dieselben Bezeichnungen. Die internen Themenschlüssel (`q["topic"]`), IDs, der Gruppencode-Seed und gespeicherter Fortschritt bleiben unverändert; nur die Anzeige ändert sich. Der separate 81-Fragen-PM-Katalog ist davon nicht betroffen. Die Web-Version `index.html` verwendet dieselben Bezeichnungen in ihren Themenfiltern und Anzeigen.
+
+## Fragen-Navigator und gemerkte Fragen
+
+- **Fragen-Navigator** (Start und im Lernmodus): alle 506 Fragen als nummerierte Kacheln (Nummer `<Kompetenzelement>.<laufende Nr>`), gefiltert nach Thema; Farbe zeigt den Stand aus der bisherigen Antwort-Historie (Grün ≥ 75 %, Gelb 50–74,9 %, Rot < 50 %, Grau = noch nicht beantwortet). Ein Klick öffnet Frage, Optionen, Lösung und Erläuterung mit Vorherige/Nächste.
+- **Merken**: Lesezeichen per Schaltfläche in der Detailansicht und im Lernmodus. Gemerkte Fragen erscheinen mit roter Ecke und unter **Gemerkte Fragen**. Gespeichert in `progress.json` im Feld `bookmarks`; ältere Fortschrittsdateien werden ohne Verlust ergänzt.
+- Das Ansehen des Navigators verändert keine Statistiken. Während einer laufenden Prüfungssimulation und eines Gruppenlaufs ist der Navigator gesperrt (die Prüfungssperre endet mit der Prüfungszeit); im Lernmodus kehrt **Zurück** zur laufenden Runde (gleiche Frage, Antworten und Reihenfolge) zurück.
+- Tests: `python -m unittest test_main test_navigator`. Die Datei `navigator.py` wird normal importiert und von PyInstaller (`build.bat`) automatisch eingebunden; Relay/Docker (`server.py`) ist davon nicht betroffen.
+
